@@ -1,0 +1,210 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Site officiel de l'Association Culturelle des Jeunes Solidaires de Song-Mahop, Douala 3ème, Cameroun.">
+<title>ACJSSM | Jeunesse et Solidarité</title>
+<style>
+:root {
+  --vert: #123d32;
+  --or: #e5ad43;
+  --clair: #fffaf0;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  color: #26352f;
+  background: var(--clair);
+  line-height: 1.6;
+}
+header {
+  background: var(--vert);
+  color: white;
+  text-align: center;
+  padding: 25px 15px;
+  border-bottom: 5px solid var(--or);
+}
+.logo {
+  width: 125px;
+  height: 125px;
+  object-fit: contain;
+  border-radius: 50%;
+  background: white;
+  padding: 4px;
+}
+header h1 {
+  font-size: 23px;
+  margin: 12px auto;
+  max-width: 850px;
+}
+header p { margin: 5px; }
+.slogan { color: #ffd77e; font-weight: bold; }
+nav {
+  background: #ffffff;
+  padding: 13px 8px;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 18px;
+  box-shadow: 0 2px 8px #0001;
+}
+nav a {
+  color: var(--vert);
+  text-decoration: none;
+  font-weight: bold;
+}
+nav a:hover { color: #b47a17; }
+.hero {
+  background: linear-gradient(135deg,#123d32,#28634c);
+  color: white;
+  text-align: center;
+  padding: 65px 18px;
+}
+.hero h2 { font-size: 32px; }
+.hero p { max-width: 650px; margin: auto; }
+section {
+  padding: 42px 18px;
+  max-width: 1050px;
+  margin: auto;
+}
+h2.section-title {
+  color: var(--vert);
+  text-align: center;
+  margin-bottom: 25px;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
+  gap: 18px;
+}
+.card {
+  background: white;
+  border-radius: 12px;
+  padding: 22px;
+  box-shadow: 0 3px 15px #00000010;
+  border-top: 4px solid var(--or);
+}
+.card h3 { color: var(--vert); }
+.devise {
+  background: #f4e5c5;
+  text-align: center;
+  padding: 35px 15px;
+  color: var(--vert);
+}
+footer {
+  background: var(--vert);
+  color: white;
+  text-align: center;
+  padding: 25px 15px;
+}
+footer strong { color: #ffd77e; }
+@media(max-width:600px) {
+  header h1 { font-size: 19px; }
+  .hero h2 { font-size: 25px; }
+  nav { gap: 12px; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <img src="logo-association.jpg" alt="Logo officiel de l'association" class="logo">
+  <h1>ASSOCIATION CULTURELLE DES JEUNES SOLIDAIRES DE SONG-MAHOP</h1>
+  <p class="slogan">Jeunesse ? Solidarité !</p>
+  <p class="slogan">Jeunesse ? Évoluons ensemble !</p>
+</header>
+
+<nav>
+  <a href="#accueil">Accueil</a>
+  <a href="#association">Association</a>
+  <a href="#activites">Activités</a>
+  <a href="#actualites">Actualités</a>
+  <a href="#equipe">Responsables</a>
+  <a href="#contact">Contact</a>
+</nav>
+
+<div class="hero" id="accueil">
+  <h2>Bienvenue chez nous !</h2>
+  <p>Ensemble, construisons une jeunesse solidaire, active et engagée pour la culture et le développement de notre communauté.</p>
+</div>
+
+<section id="association">
+  <h2 class="section-title">Qui sommes-nous ?</h2>
+  <p>
+    L'Association Culturelle des Jeunes Solidaires de Song-Mahop
+    est une association située à Song-Mahop, dans l'arrondissement
+    de Douala 3ème, au Cameroun.
+  </p>
+  <p>
+    Notre ambition est de promouvoir la culture, la solidarité,
+    le travail et le développement de la jeunesse.
+  </p>
+</section>
+
+<div class="devise">
+  <h2>NOTRE DEVISE</h2>
+  <h2>TRAVAIL – PROGRÈS – SOLIDARITÉ</h2>
+</div>
+
+<section id="activites">
+  <h2 class="section-title">Nos activités</h2>
+  <div class="cards">
+    <div class="card">
+      <h3>Culture</h3>
+      <p>Valorisation de nos traditions et de notre patrimoine culturel.</p>
+    </div>
+    <div class="card">
+      <h3>Solidarité</h3>
+      <p>Renforcement de l'entraide et de la cohésion entre les jeunes.</p>
+    </div>
+    <div class="card">
+      <h3>Développement</h3>
+      <p>Encouragement des initiatives et des projets de jeunesse.</p>
+    </div>
+  </div>
+</section>
+
+<section id="actualites">
+  <h2 class="section-title">Actualités et annonces</h2>
+  <p style="text-align:center">
+    Retrouvez ici les informations, communiqués, réunions et événements
+    de notre association.
+  </p>
+  <div class="card">
+    <h3>Nos prochaines actualités</h3>
+    <p>Les prochaines publications seront ajoutées ici.</p>
+  </div>
+</section>
+
+<section id="equipe">
+  <h2 class="section-title">Notre équipe dirigeante</h2>
+  <div class="cards">
+    <div class="card"><h3>Président(e)</h3><p>Nom à renseigner</p></div>
+    <div class="card"><h3>Vice-président(e)</h3><p>Nom à renseigner</p></div>
+    <div class="card"><h3>Secrétaire général(e)</h3><p>Nom à renseigner</p></div>
+    <div class="card"><h3>Trésorier(ère)</h3><p>Nom à renseigner</p></div>
+  </div>
+</section>
+
+<section id="contact">
+  <h2 class="section-title">Nous contacter</h2>
+  <div class="card">
+    <p><strong>Association :</strong> ACJSSM</p>
+    <p><strong>Localisation :</strong> Song-Mahop, Douala 3ème, Cameroun.</p>
+    <p><strong>Email :</strong> À renseigner</p>
+    <p><strong>Téléphone :</strong> À renseigner</p>
+  </div>
+</section>
+
+<footer>
+  <strong>ASSOCIATION CULTURELLE DES JEUNES SOLIDAIRES DE SONG-MAHOP</strong>
+  <p>Travail – Progrès – Solidarité</p>
+  <p>© 2026 - Tous droits réservés.</p>
+</footer>
+
+</body>
+</html>

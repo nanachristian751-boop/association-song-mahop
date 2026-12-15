@@ -211,7 +211,55 @@ footer strong { color: #ffd77e; }
   </div>
 </section>
 
-<footer>
+<section id="espace-adherent">
+  <h2 class="section-title">ESPACE ADHÉRENT</h2>
+
+  <div class="card">
+    <p>Entrez votre code d'accès personnel pour accéder à l'espace réservé aux adhérents.</p>
+
+    <form id="form-acces">
+      <input
+        type="password"
+        id="code-adherent"
+        placeholder="Votre code d'accès"
+        required
+        minlength="6"
+      >
+      <button type="submit">Se connecter</button>
+    </form>
+
+    <p id="message-acces"></p>
+  </div>
+</section>
+
+<script>
+document.getElementById("form-acces").addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const code = document.getElementById("code-adherent").value;
+  const message = document.getElementById("message-acces");
+
+  message.textContent = "Vérification en cours...";
+
+  try {
+    const reponse = await fetch("/api/acces", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({code})
+    });
+
+    const resultat = await reponse.json();
+
+    if (resultat.success) {
+      message.textContent = "Code accepté. Votre accès est autorisé.";
+    } else {
+      message.textContent = resultat.error || "Code incorrect.";
+    }
+  } catch (erreur) {
+    message.textContent = "Erreur de connexion. Réessayez.";
+  }
+});
+</script><footer>
   <strong>ASSOCIATION CULTURELLE DES JEUNES SOLIDAIRES DE SONG-MAHOP</strong>
   <p>Travail – Progrès – Solidarité</p>
   <p>© 2026 - Tous droits réservés.</p>

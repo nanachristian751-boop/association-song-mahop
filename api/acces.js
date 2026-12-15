@@ -70,8 +70,8 @@ module.exports = async (req, res) => {
       .digest("base64url");
 
     res.setHeader("Set-Cookie",
-      `acjss_session=${payload}.${signature}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=604800`
-    );
+  `acjss_session=${payload}.${signature}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=604800`
+);
 
     return res.status(200).json({
       success: true,

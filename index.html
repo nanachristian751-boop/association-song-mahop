@@ -242,7 +242,7 @@ document.getElementById("form-acces").addEventListener("submit", async function(
   message.textContent = "Vérification en cours...";
 
   try {
-    const reponse = await fetch("/api/access", {
+    const reponse = await fetch("/api/acces", {
       method: "POST",
       headers: {"Content-Type": "application/json"},
       body: JSON.stringify({code})

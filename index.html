@@ -251,7 +251,7 @@ document.getElementById("form-acces").addEventListener("submit", async function(
     const resultat = await reponse.json();
 
     if (resultat.success) {
-      message.textContent = "Code accepté. Votre accès est autorisé.";
+      message.textContent = "Code accepté. Votre accès est autorisé.";window.location.href = "espace-adherent.html";
     } else {
       message.textContent = resultat.error || "Code incorrect.";
     }

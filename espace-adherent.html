@@ -2,80 +2,201 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Mon espace adhérent ACJSS</title>
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      margin: 0;
-      background: #f2f5f3;
-      color: #222;
-    }
-    header {
-      background: #126b3a;
-      color: white;
-      padding: 25px 15px;
-      text-align: center;
-    }
-    main {
-      max-width: 700px;
-      margin: 25px auto;
-      padding: 20px;
-    }
-    .carte {
-      background: white;
-      padding: 22px;
-      margin-bottom: 18px;
-      border-radius: 10px;
-      box-shadow: 0 2px 8px #0001;
-    }
-    h2 { color: #126b3a; }
-    a {
-      display: block;
-      padding: 13px;
-      margin-top: 10px;
-      background: #126b3a;
-      color: white;
-      text-decoration: none;
-      border-radius: 6px;
-      text-align: center;
-    }
-    footer {
-      text-align: center;
-      padding: 20px;
-      color: #555;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Espace adhérent | ACJSS</title>
+<style>
+:root {
+  --vert:#123d32;
+  --or:#e5ad43;
+  --creme:#fffaf0;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:var(--creme);
+  color:#26332e;
+}
+header {
+  background:var(--vert);
+  color:white;
+  text-align:center;
+  padding:30px 16px;
+  border-bottom:5px solid var(--or);
+}
+header h1 { margin:0 0 8px; font-size:28px; }
+header p { margin:6px 0; }
+main {
+  max-width:950px;
+  margin:25px auto;
+  padding:0 15px;
+}
+.intro {
+  background:white;
+  border-radius:14px;
+  padding:22px;
+  margin-bottom:22px;
+  box-shadow:0 3px 12px #00000012;
+}
+h2 { color:var(--vert); }
+.grille {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:15px;
+}
+.carte {
+  background:white;
+  padding:20px;
+  border-radius:12px;
+  border-left:5px solid var(--or);
+  box-shadow:0 3px 12px #00000010;
+}
+.carte h3 { color:var(--vert); margin-top:0; }
+.carte p { line-height:1.5; }
+footer {
+  margin-top:35px;
+  padding:24px 15px;
+  text-align:center;
+  background:var(--vert);
+  color:white;
+  line-height:1.6;
+}
+#attente {
+  max-width:600px;
+  margin:50px auto;
+  padding:25px;
+  text-align:center;
+}
+a { color:var(--vert); }
+</style>
 </head>
 <body>
 
+<div id="attente">
+  <h2>Vérification de votre accès...</h2>
+  <p>Veuillez patienter quelques instants.</p>
+</div>
+
+<div id="espace" hidden>
 <header>
   <h1>ACJSS</h1>
-  <p>Mon espace adhérent</p>
-  <p>Travail • Progrès • Solidarité</p>
+  <p>ESPACE RÉSERVÉ AUX ADHÉRENTS</p>
+  <p>TRAVAIL – PROGRÈS – SOLIDARITÉ</p>
+  <p>Jeunesse ? Solidarité !</p>
 </header>
 
 <main>
-  <section class="carte">
-    <h2>Bienvenue dans votre espace !</h2>
-    <p>Votre accès adhérent est autorisé.</p>
-    <p>Retrouvez ici les informations et les services de l'association.</p>
+  <section class="intro">
+    <h2>Bienvenue dans votre espace adhérent</h2>
+    <p>
+      Retrouvez les documents, les informations,
+      les activités et les actualités de notre association.
+    </p>
   </section>
 
-  <section class="carte">
-    <h2>Mon espace</h2>
-    <a href="/association.html">Association</a>
-    <a href="/activites.html">Activités</a>
-    <a href="/actualites.html">Actualités</a>
-    <a href="/contact.html">Contact</a>
-  </section>
+  <h2>Nos rubriques</h2>
+
+  <div class="grille">
+    <section class="carte">
+      <h3>1. Documents administratifs</h3>
+      <p>Documents officiels et administratifs de l'association.</p>
+    </section>
+
+    <section class="carte">
+      <h3>2. Règlement intérieur</h3>
+      <p>Consultez les règles et le fonctionnement de l'ACJSS.</p>
+    </section>
+
+    <section class="carte">
+      <h3>3. Réunions et comptes rendus</h3>
+      <p>Informations et comptes rendus des réunions.</p>
+    </section>
+
+    <section class="carte">
+      <h3>4. Formations et vidéos</h3>
+      <p>Supports de formation et vidéos éducatives.</p>
+    </section>
+
+    <section class="carte">
+      <h3>5. Activités de l'association</h3>
+      <p>Retrouvez les activités et les réalisations de l'ACJSS.</p>
+    </section>
+
+    <section class="carte">
+      <h3>6. Actualités sportives</h3>
+      <p>Informations et événements sportifs.</p>
+    </section>
+
+    <section class="carte">
+      <h3>7. Histoire de l'ACJSS</h3>
+      <p>Découvrez l'histoire et le parcours de notre association.</p>
+    </section>
+
+    <section class="carte">
+      <h3>8. Galerie photos et vidéos</h3>
+      <p>Souvenirs et images de nos activités.</p>
+    </section>
+
+    <section class="carte">
+      <h3>9. Calendrier des événements</h3>
+      <p>Dates et programmes des événements.</p>
+    </section>
+
+    <section class="carte">
+      <h3>10. Annonces et communiqués</h3>
+      <p>Messages et informations destinés aux adhérents.</p>
+    </section>
+  </div>
 </main>
 
 <footer>
   ASSOCIATION CULTURELLE DES JEUNES SOLIDAIRES DE SONG-MAHOP
+  <p>TRAVAIL – PROGRÈS – SOLIDARITÉ</p>
   <p>© 2026 Tous droits réservés.</p>
 </footer>
+</div>
+
+<div id="erreur" hidden>
+  <section id="attente">
+    <h2>Accès non autorisé</h2>
+    <p>Veuillez retourner à l'accueil et saisir votre code d'accès.</p>
+    <a href="/">Retour à l'accueil</a>
+  </section>
+</div>
+
+<script>
+(async function () {
+  const attente = document.getElementById("attente");
+  const espace = document.getElementById("espace");
+  const erreur = document.getElementById("erreur");
+
+  try {
+    const response = await fetch("/api/verifier-session", {
+      method: "GET",
+      credentials: "same-origin",
+      cache: "no-store"
+    });
+
+    if (!response.ok) {
+      throw new Error("Session invalide");
+    }
+
+    const result = await response.json();
+
+    if (result.success !== true || !result.role) {
+      throw new Error("Accès refusé");
+    }
+
+    attente.hidden = true;
+    espace.hidden = false;
+
+  } catch (error) {
+    attente.hidden = true;
+    erreur.hidden = false;
+  }
+})();
+</script>
 
 </body>
 </html>

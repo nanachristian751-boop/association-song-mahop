@@ -221,6 +221,11 @@ boutonRetour.style.cssText =
   "background:#123d32;color:white;padding:12px 18px;border:0;border-radius:8px;font-size:16px;cursor:pointer;";
 
 pageRubrique.appendChild(boutonRetour);
+  const messageVide = document.createElement("p");
+messageVide.textContent = "Page vide pour le moment.";
+messageVide.style.cssText = "text-align:center;margin-top:180px;color:#123d32;font-size:18px;font-weight:600;";
+
+pageRubrique.appendChild(messageVide);
 main.appendChild(pageRubrique);
 
 grille.querySelectorAll(".carte").forEach(carte => {

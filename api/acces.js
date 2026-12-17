@@ -37,7 +37,7 @@ module.exports = async (req, res) => {
     }
 
     const response = await fetch(
-      `${SUPABASE_URL}/rest/v1/acjss_codes_acces?select=role_acces,code_hash,actif`,
+      `${SUPABASE_URL}/rest/v1/acjss_codes_acces?select=id,role_acces,code_hash,actif`,
       {
         headers: {
           apikey: SERVICE_KEY,
@@ -60,9 +60,10 @@ module.exports = async (req, res) => {
     }
 
     const payload = Buffer.from(JSON.stringify({
-      role: account.role_acces,
-      exp: Date.now() + 7 * 24 * 60 * 60 * 1000
-    })).toString("base64url");
+  access_code_id: account.id,
+  role: account.role_acces,
+  exp: Date.now() + 7 * 24 * 60 * 60 * 1000
+})).toString("base64url");
 
     const signature = crypto
       .createHmac("sha256", ACCESS_SECRET)

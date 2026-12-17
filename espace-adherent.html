@@ -197,43 +197,54 @@ a { color:var(--vert); }
   }
 })();
 
-// Gestion des dix rubriques ACJSS
+
+ // Gestion des pages des dix rubriques ACJSS
+
+const main = document.querySelector("main");
 const grille = document.querySelector(".grille");
+const introduction = main.querySelector(".intro");
+const titreRubriques = Array.from(main.children)
+  .find(element => element.tagName === "H2");
+const piedPage = document.querySelector("footer");
 
-const panneau = document.createElement("section");
-panneau.className = "intro";
-panneau.hidden = true;
+const pageRubrique = document.createElement("section");
+pageRubrique.className = "intro";
+pageRubrique.hidden = true;
+pageRubrique.style.minHeight = "65vh";
 
-grille.insertAdjacentElement("afterend", panneau);
+const boutonRetour = document.createElement("button");
+boutonRetour.type = "button";
+boutonRetour.textContent = "← Retour aux rubriques";
+boutonRetour.style.cssText =
+  "background:#123d32;color:white;padding:12px 18px;border:0;border-radius:8px;font-size:16px;cursor:pointer;";
+
+pageRubrique.appendChild(boutonRetour);
+main.appendChild(pageRubrique);
 
 grille.querySelectorAll(".carte").forEach(carte => {
   carte.style.cursor = "pointer";
 
   carte.addEventListener("click", () => {
-    const titre = carte.querySelector("h3").textContent;
-    const description = carte.querySelector("p").textContent;
+    introduction.hidden = true;
+    titreRubriques.hidden = true;
+    grille.hidden = true;
+    piedPage.hidden = true;
 
-    panneau.replaceChildren();
-
-    const titrePanneau = document.createElement("h2");
-    titrePanneau.textContent = titre;
-
-    const texte = document.createElement("p");
-    texte.textContent = description;
-
-    const information = document.createElement("p");
-    information.textContent =
-      "Les documents de cette rubrique seront affichés ici après connexion à Supabase.";
-
-    panneau.append(titrePanneau, texte, information);
-    panneau.hidden = false;
-
-    panneau.scrollIntoView({
-      behavior: "smooth",
-      block: "start"
-    });
+    pageRubrique.hidden = false;
+    window.scrollTo(0, 0);
   });
 });
+
+boutonRetour.addEventListener("click", () => {
+  pageRubrique.hidden = true;
+    introduction.hidden = false;
+    titreRubriques.hidden = false;
+    grille.hidden = false;
+    piedPage.hidden = false;
+
+    window.scrollTo(0, 0);
+});
+
 </script>
 
 </body>

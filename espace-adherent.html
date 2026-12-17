@@ -196,6 +196,44 @@ a { color:var(--vert); }
     erreur.hidden = false;
   }
 })();
+
+// Gestion des dix rubriques ACJSS
+const grille = document.querySelector(".grille");
+
+const panneau = document.createElement("section");
+panneau.className = "intro";
+panneau.hidden = true;
+
+grille.insertAdjacentElement("afterend", panneau);
+
+grille.querySelectorAll(".carte").forEach(carte => {
+  carte.style.cursor = "pointer";
+
+  carte.addEventListener("click", () => {
+    const titre = carte.querySelector("h3").textContent;
+    const description = carte.querySelector("p").textContent;
+
+    panneau.replaceChildren();
+
+    const titrePanneau = document.createElement("h2");
+    titrePanneau.textContent = titre;
+
+    const texte = document.createElement("p");
+    texte.textContent = description;
+
+    const information = document.createElement("p");
+    information.textContent =
+      "Les documents de cette rubrique seront affichés ici après connexion à Supabase.";
+
+    panneau.append(titrePanneau, texte, information);
+    panneau.hidden = false;
+
+    panneau.scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+  });
+});
 </script>
 
 </body>

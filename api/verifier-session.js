@@ -51,10 +51,11 @@ module.exports = async (req, res) => {
       return res.status(401).json({ success: false });
     }
 
-    return res.status(200).json({
-      success: true,
-      role: data.role
-    });
+   return res.status(200).json({
+  success: true,
+  role: data.role,
+  access_code_id: data.access_code_id
+}); 
 
   } catch (error) {
     return res.status(401).json({ success: false });

@@ -75,7 +75,7 @@ module.exports = async (req, res) => {
     }
 
     const codeResponse = await fetch(
-      `${SUPABASE_URL}/rest/v1/acjss_codes_acces?id=eq.${encodeURIComponent(data.access_code_id)}&select=id,accès_rôle,actif`,
+      `${SUPABASE_URL}/rest/v1/acjss_codes_acces?id=eq.${encodeURIComponent(data.access_code_id)}&select=id,role_acces,actif`,
       {
         headers: {
           apikey: SERVICE_KEY,
@@ -93,14 +93,18 @@ module.exports = async (req, res) => {
     const codes = await codeResponse.json();
     const account = codes[0];
 
-    if (!account || !account.actif || account["accès_rôle"] !== data.role) {
+    if (
+      !account ||
+      !account.actif ||
+      account.role_acces !== data.role
+    ) {
       return res.status(403).json({
         error: "Accès refusé"
       });
     }
 
     const documentsResponse = await fetch(
-      `${SUPABASE_URL}/rest/v1/documents?select=id,titre,description,type_document,categorie,created_at,prive&order=created_at.desc`,
+      `${SUPABASE_URL}/rest/v1/documents?select=id,titre,description,type_document,categorie,created_at,prive,fichier_url,bucket_stockage&order=created_at.desc`,
       {
         headers: {
           apikey: SERVICE_KEY,
@@ -117,10 +121,73 @@ module.exports = async (req, res) => {
 
     const documents = await documentsResponse.json();
 
+    const documentsSecurises = await Promise.all(
+      documents.map(async (document) => {
+        const bucket = document.bucket_stockage;
+        const chemin = document.fichier_url;
+
+        let url = null;
+
+        const bucketAutorise = [
+          "acjss-documents-prives",
+          "acjss-medias"
+        ];
+
+        if (
+          bucketAutorise.includes(bucket) &&
+          chemin &&
+          !chemin.startsWith("http://") &&
+          !chemin.startsWith("https://") &&
+          !chemin.startsWith("/")
+        ) {
+          const cheminEncode = chemin
+            .split("/")
+            .map(part => encodeURIComponent(part))
+            .join("/");
+
+          const signedResponse = await fetch(
+            `${SUPABASE_URL}/storage/v1/object/sign/${bucket}/${cheminEncode}`,
+            {
+              method: "POST",
+              headers: {
+                apikey: SERVICE_KEY,
+                Authorization: `Bearer ${SERVICE_KEY}`,
+                "Content-Type": "application/json"
+              },
+              body: JSON.stringify({
+                expiresIn: 300
+              })
+            }
+          );
+
+          if (signedResponse.ok) {
+            const signedData = await signedResponse.json();
+
+            if (signedData.signedURL) {
+              url = signedData.signedURL.startsWith("http")
+                ? signedData.signedURL
+                : `${SUPABASE_URL}${signedData.signedURL}`;
+            }
+          }
+        }
+
+        const {
+          fichier_url,
+          bucket_stockage,
+          ...infos
+        } = document;
+
+        return {
+          ...infos,
+          url
+        };
+      })
+    );
+
     return res.status(200).json({
       success: true,
-     role: account["accès_rôle"],
-      documents
+      role: account.role_acces,
+      documents: documentsSecurises
     });
 
   } catch (error) {
@@ -129,4 +196,3 @@ module.exports = async (req, res) => {
     });
   }
 };
-

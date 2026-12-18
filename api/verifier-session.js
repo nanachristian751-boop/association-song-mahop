@@ -54,7 +54,7 @@ module.exports = async (req, res) => {
     }
 
 const response = await fetch(
-  `${SUPABASE_URL}/rest/v1/acjss_codes_acces?id=eq.${encodeURIComponent(data.access_code_id)}&select=id,accès_rôle,actif`,
+  `${SUPABASE_URL}/rest/v1/acjss_codes_acces?id=eq.${encodeURIComponent(data.access_code_id)}&select=id,role_acces,actif`,
   {
     headers: {
       apikey: SERVICE_KEY,
@@ -73,7 +73,7 @@ const account = accounts[0];
 if (
   !account ||
   !account.actif ||
-  account["accès_rôle"] !== data.role
+  account.role_acces !== data.role
 ) {
   return res.status(401).json({ success: false });
 }

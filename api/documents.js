@@ -75,7 +75,7 @@ module.exports = async (req, res) => {
     }
 
     const codeResponse = await fetch(
-      `${SUPABASE_URL}/rest/v1/acjss_codes_acces?id=eq.${encodeURIComponent(data.access_code_id)}&select=id,role_acces,actif`,
+      `${SUPABASE_URL}/rest/v1/acjss_codes_acces?id=eq.${encodeURIComponent(data.access_code_id)}&select=id,accès_rôle,actif`,
       {
         headers: {
           apikey: SERVICE_KEY,
@@ -93,7 +93,7 @@ module.exports = async (req, res) => {
     const codes = await codeResponse.json();
     const account = codes[0];
 
-    if (!account || !account.actif || account.role_acces !== data.role) {
+    if (!account || !account.actif || account["accès_rôle"] !== data.role) {
       return res.status(403).json({
         error: "Accès refusé"
       });
@@ -119,7 +119,7 @@ module.exports = async (req, res) => {
 
     return res.status(200).json({
       success: true,
-      role: account.role_acces,
+     role: account["accès_rôle"],
       documents
     });
 

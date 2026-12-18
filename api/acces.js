@@ -37,7 +37,7 @@ module.exports = async (req, res) => {
     }
 
     const response = await fetch(
-      `${SUPABASE_URL}/rest/v1/acjss_codes_acces?select=id,accès_rôle,code_hash,actif`,
+      `${SUPABASE_URL}/rest/v1/acjss_codes_acces?select=id,role_acces,code_hash,actif`,
       {
         headers: {
           apikey: SERVICE_KEY,
@@ -61,7 +61,7 @@ module.exports = async (req, res) => {
 
     const payload = Buffer.from(JSON.stringify({
   access_code_id: account.id,
- role: account["accès_rôle"], 
+ role: account.role_acces,
   exp: Date.now() + 7 * 24 * 60 * 60 * 1000
 })).toString("base64url");
 
@@ -76,7 +76,7 @@ module.exports = async (req, res) => {
 
     return res.status(200).json({
       success: true,
-      role: account["accès_rôle"]
+      role: account["role_acces"]
     });
 
   } catch (error) {

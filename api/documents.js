@@ -103,6 +103,16 @@ module.exports = async (req, res) => {
       });
     }
 
+    const role = account.role_acces;
+
+    const rolesDirigeants = [
+      "president",
+      "dirigeants",
+      "fondateur"
+    ];
+
+    const estDirigeant = rolesDirigeants.includes(role);
+
     const documentsResponse = await fetch(
       `${SUPABASE_URL}/rest/v1/documents?select=id,titre,description,type_document,categorie,created_at,prive,fichier_url,bucket_stockage&order=created_at.desc`,
       {
@@ -121,20 +131,22 @@ module.exports = async (req, res) => {
 
     const documents = await documentsResponse.json();
 
+    const bucketsAutorises = [
+      "acjss-documents-prives",
+      "acjss-medias"
+    ];
+
     const documentsSecurises = await Promise.all(
       documents.map(async (document) => {
-        const bucket = document.bucket_stockage;
         const chemin = document.fichier_url;
+        const bucket = document.bucket_stockage;
 
         let url = null;
 
-        const bucketAutorise = [
-          "acjss-documents-prives",
-          "acjss-medias"
-        ];
-
+        // Fichiers stockés dans Supabase :
+        // création d'un lien temporaire de 5 minutes.
         if (
-          bucketAutorise.includes(bucket) &&
+          bucketsAutorises.includes(bucket) &&
           chemin &&
           !chemin.startsWith("http://") &&
           !chemin.startsWith("https://") &&
@@ -171,22 +183,49 @@ module.exports = async (req, res) => {
           }
         }
 
+        // Les liens externes HTTPS sont acceptés
+        // uniquement pour les documents non privés.
+        if (
+          !url &&
+          !document.prive &&
+          chemin
+        ) {
+          try {
+            const adresse = new URL(chemin);
+
+            if (adresse.protocol === "https:") {
+              url = adresse.href;
+            }
+          } catch (error) {
+            url = null;
+          }
+        }
+
         const {
           fichier_url,
           bucket_stockage,
           ...infos
         } = document;
 
-        return {
+        const resultat = {
           ...infos,
           url
         };
+
+        // Seuls les dirigeants reçoivent le chemin original,
+        // nécessaire pour modifier un document.
+        if (estDirigeant) {
+          resultat.fichier_url = chemin;
+          resultat.bucket_stockage = bucket;
+        }
+
+        return resultat;
       })
     );
 
     return res.status(200).json({
       success: true,
-      role: account.role_acces,
+      role,
       documents: documentsSecurises
     });
 

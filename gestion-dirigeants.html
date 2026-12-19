@@ -260,14 +260,15 @@
 
       bloc.append(titre, categorie, description, statut);
 
-      if (doc.fichier_url) {
-        const lien = document.createElement("a");
-        lien.href = doc.fichier_url;
-        lien.textContent = "Consulter le document";
-        lien.target = "_blank";
-        lien.rel = "noopener noreferrer";
-        bloc.appendChild(lien);
-      }
+      if (doc.url) {
+  const lien = document.createElement("a");
+  lien.href = doc.url;
+  lien.textContent = "Consulter le document";
+  lien.target = "_blank";
+  lien.rel = "noopener noreferrer";
+  bloc.appendChild(lien);
+}
+      
 
       const actions = document.createElement("div");
       actions.className = "actions";

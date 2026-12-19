@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Espace dirigeants - ACJSS</title>
+</head>
+<body>
+  <h1>ESPACE DES DIRIGEANTS ACJSS</h1>
+  <p>Accès réservé au Président et aux dirigeants.</p>
+
+  <form id="form-dirigeants">
+    <input type="password" id="code-dirigeants"
+      placeholder="Entrez votre code d'accès" required>
+    <button type="submit">Se connecter</button>
+  </form>
+
+  <p id="message"></p>
+
+  <script>
+    document.getElementById("form-dirigeants").addEventListener("submit", async function(e) {
+      e.preventDefault();
+
+      const code = document.getElementById("code-dirigeants").value;
+      const message = document.getElementById("message");
+
+      message.textContent = "Vérification en cours...";
+
+      try {
+        const reponse = await fetch("/api/acces", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({code})
+        });
+
+        const resultat = await reponse.json();
+
+        if (resultat.success && ["president", "dirigeants", "fondateur"].includes(resultat.role)) {
+          message.textContent = "Accès autorisé.";
+          window.location.href = "gestion-dirigeants.html";
+        } else {
+          message.textContent = "Code incorrect ou accès non autorisé.";
+        }
+      } catch (erreur) {
+        message.textContent = "Erreur de connexion.";
+      }
+    });
+  </script>
+</body>
+</html>

@@ -18,33 +18,48 @@
   <p id="message"></p>
 
   <script>
-    document.getElementById("form-dirigeants").addEventListener("submit", async function(e) {
-      e.preventDefault();
+    
+document.getElementById("form-dirigeants").addEventListener("submit", async function(e) {
+  e.preventDefault();
 
-      const code = document.getElementById("code-dirigeants").value;
-      const message = document.getElementById("message");
+  const code = document.getElementById("code-dirigeants").value;
+  const message = document.getElementById("message");
 
-      message.textContent = "Vérification en cours...";
+  message.textContent = "Vérification en cours...";
 
-      try {
-        const reponse = await fetch("/api/acces", {
-          method: "POST",
-          headers: {"Content-Type": "application/json"},
-          body: JSON.stringify({code})
-        });
-
-        const resultat = await reponse.json();
-
-        if (resultat.success && ["president", "dirigeants", "fondateur"].includes(resultat.role)) {
-          message.textContent = "Accès autorisé.";
-          window.location.href = "gestion-dirigeants.html";
-        } else {
-          message.textContent = "Code incorrect ou accès non autorisé.";
-        }
-      } catch (erreur) {
-        message.textContent = "Erreur de connexion.";
-      }
+  try {
+    const reponse = await fetch("/api/acces", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({code})
     });
+
+    const resultat = await reponse.json();
+
+    if (!resultat.success) {
+      message.textContent = "Code incorrect ou accès non autorisé.";
+      return;
+    }
+
+    const verification = await fetch("/api/verifier-dirigeants", {
+      method: "GET",
+      credentials: "same-origin"
+    });
+
+    const controle = await verification.json();
+
+    if (verification.ok && controle.success) {
+      message.textContent = "Accès autorisé.";
+      window.location.href = "gestion-dirigeants.html";
+    } else {
+      message.textContent = "Accès réservé aux dirigeants.";
+    }
+
+  } catch (erreur) {
+    message.textContent = "Erreur de connexion.";
+  }
+});
+
   </script>
 </body>
 </html>

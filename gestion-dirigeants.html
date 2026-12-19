@@ -1,0 +1,410 @@
+
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestion des dirigeants - ACJSS</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #f3f5f4;
+      color: #222;
+      margin: 0;
+      padding: 15px;
+    }
+
+    header {
+      background: #087a43;
+      color: white;
+      padding: 20px;
+      border-radius: 10px;
+      text-align: center;
+    }
+
+    main {
+      max-width: 850px;
+      margin: 20px auto;
+    }
+
+    section {
+      background: white;
+      padding: 18px;
+      margin-bottom: 18px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px #00000012;
+    }
+
+    input, textarea, select {
+      width: 100%;
+      padding: 12px;
+      margin: 7px 0 13px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 15px;
+    }
+
+    button {
+      background: #087a43;
+      color: white;
+      border: none;
+      padding: 11px 15px;
+      border-radius: 6px;
+      cursor: pointer;
+      margin: 4px;
+    }
+
+    button.danger {
+      background: #bd2525;
+    }
+
+    button.secondary {
+      background: #555;
+    }
+
+    .document {
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 12px;
+      margin: 10px 0;
+      overflow-wrap: anywhere;
+    }
+
+    .actions {
+      margin-top: 10px;
+    }
+
+    #message {
+      font-weight: bold;
+      margin: 12px 0;
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h2>ACJSS</h2>
+  <h3>ESPACE DE GESTION DES DIRIGEANTS</h3>
+  <p>TRAVAIL – PROGRÈS – SOLIDARITÉ</p>
+  <p id="role"></p>
+</header>
+
+<main>
+
+  <section>
+    <h3>Gestion des documents</h3>
+
+    <form id="document-form">
+
+      <input type="hidden" id="document-id">
+
+      <label for="titre">Titre du document</label>
+      <input id="titre" required>
+
+      <label for="categorie">Catégorie</label>
+      <input id="categorie" required
+        placeholder="Catégorie du document">
+
+      <label for="type-document">Type de document</label>
+      <select id="type-document" required>
+        <option value="">Choisir un type</option>
+        <option value="PDF">PDF</option>
+        <option value="Image">Image</option>
+        <option value="Lien">Lien</option>
+        <option value="Autre">Autre</option>
+      </select>
+
+      <label for="description">Description</label>
+      <textarea id="description" rows="4"></textarea>
+
+      <label for="fichier-url">Adresse du fichier</label>
+      <input id="fichier-url" type="url"
+        placeholder="https://...">
+
+      <label>
+        <input type="checkbox" id="prive"
+          style="width:auto">
+        Document privé
+      </label>
+
+      <div>
+        <button type="submit" id="save-button">
+          Ajouter le document
+        </button>
+
+        <button type="button" class="secondary"
+          id="cancel-button">
+          Annuler
+        </button>
+      </div>
+
+    </form>
+
+    <p id="message"></p>
+  </section>
+
+  <section>
+    <h3>Documents enregistrés</h3>
+
+    <button type="button" onclick="chargerDocuments()">
+      Actualiser la liste
+    </button>
+
+    <div id="liste-documents">
+      Chargement des documents...
+    </div>
+  </section>
+
+  <section>
+    <button type="button" class="secondary"
+      onclick="deconnexion()">
+      Se déconnecter
+    </button>
+  </section>
+
+</main>
+
+<script>
+  let roleActuel = "";
+
+  const message = document.getElementById("message");
+  const liste = document.getElementById("liste-documents");
+  const formulaire = document.getElementById("document-form");
+
+  async function verifierAcces() {
+    try {
+      const response = await fetch("/api/verifier-dirigeants", {
+        method: "GET",
+        credentials: "same-origin"
+      });
+
+      const resultat = await response.json();
+
+      if (!response.ok || !resultat.success) {
+        window.location.href = "espace-dirigeants.html";
+        return;
+      }
+
+      roleActuel = resultat.role;
+      document.getElementById("role").textContent =
+        "Connecté : " + roleActuel;
+
+      await chargerDocuments();
+
+    } catch (error) {
+      window.location.href = "espace-dirigeants.html";
+    }
+  }
+
+  async function chargerDocuments() {
+    liste.textContent = "Chargement...";
+
+    try {
+      const response = await fetch("/api/documents", {
+        method: "GET",
+        credentials: "same-origin"
+      });
+
+      const resultat = await response.json();
+
+      if (!response.ok) {
+        liste.textContent = "Impossible de charger les documents.";
+        return;
+      }
+
+      const documents = Array.isArray(resultat)
+        ? resultat
+        : resultat.documents || [];
+
+      afficherDocuments(documents);
+
+    } catch (error) {
+      liste.textContent = "Erreur de connexion.";
+    }
+  }
+
+  function afficherDocuments(documents) {
+    liste.innerHTML = "";
+
+    if (!documents.length) {
+      liste.textContent = "Aucun document disponible.";
+      return;
+    }
+
+    documents.forEach(doc => {
+      const bloc = document.createElement("div");
+      bloc.className = "document";
+
+      const titre = document.createElement("h4");
+      titre.textContent = doc.titre || "Sans titre";
+
+      const categorie = document.createElement("p");
+      categorie.textContent = "Catégorie : " + (doc.categorie || "");
+
+      const description = document.createElement("p");
+      description.textContent = doc.description || "";
+
+      const statut = document.createElement("p");
+      statut.textContent = doc.prive ? "Document privé" : "Document non privé";
+
+      bloc.append(titre, categorie, description, statut);
+
+      if (doc.fichier_url) {
+        const lien = document.createElement("a");
+        lien.href = doc.fichier_url;
+        lien.textContent = "Consulter le document";
+        lien.target = "_blank";
+        lien.rel = "noopener noreferrer";
+        bloc.appendChild(lien);
+      }
+
+      const actions = document.createElement("div");
+      actions.className = "actions";
+
+      const modifier = document.createElement("button");
+      modifier.textContent = "Modifier";
+      modifier.onclick = () => preparerModification(doc);
+
+      actions.appendChild(modifier);
+
+      if (roleActuel === "fondateur") {
+        const supprimer = document.createElement("button");
+        supprimer.textContent = "Supprimer";
+        supprimer.className = "danger";
+        supprimer.onclick = () => supprimerDocument(doc.id);
+        actions.appendChild(supprimer);
+      }
+
+      bloc.appendChild(actions);
+      liste.appendChild(bloc);
+    });
+  }
+
+  function preparerModification(doc) {
+    document.getElementById("document-id").value = doc.id;
+    document.getElementById("titre").value = doc.titre || "";
+    document.getElementById("categorie").value = doc.categorie || "";
+    document.getElementById("type-document").value =
+      doc.type_document || "";
+    document.getElementById("description").value =
+      doc.description || "";
+    document.getElementById("fichier-url").value =
+      doc.fichier_url || "";
+    document.getElementById("prive").checked = doc.prive === true;
+
+    document.getElementById("save-button").textContent =
+      "Enregistrer les modifications";
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  formulaire.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const id = document.getElementById("document-id").value;
+
+    const documentData = {
+      action: id ? "modifier" : "ajouter",
+      id: id || undefined,
+      titre: document.getElementById("titre").value.trim(),
+      categorie: document.getElementById("categorie").value.trim(),
+      type_document: document.getElementById("type-document").value,
+      description: document.getElementById("description").value.trim(),
+      fichier_url: document.getElementById("fichier-url").value.trim(),
+      prive: document.getElementById("prive").checked
+    };
+
+    message.textContent = "Enregistrement en cours...";
+
+    try {
+      const response = await fetch("/api/gestion-documents", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(documentData)
+      });
+
+      const resultat = await response.json();
+
+      if (!response.ok || !resultat.success) {
+        message.textContent =
+          resultat.error || "Opération impossible.";
+        return;
+      }
+
+      message.textContent = resultat.message || "Enregistrement réussi.";
+      formulaire.reset();
+      document.getElementById("document-id").value = "";
+      document.getElementById("save-button").textContent =
+        "Ajouter le document";
+
+      await chargerDocuments();
+
+    } catch (error) {
+      message.textContent = "Erreur de connexion.";
+    }
+  });
+
+  async function supprimerDocument(id) {
+    if (!confirm("Confirmer la suppression de ce document ?")) {
+      return;
+    }
+
+    try {
+      const response = await fetch("/api/gestion-documents", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          action: "supprimer",
+          id
+        })
+      });
+
+      const resultat = await response.json();
+
+      if (!response.ok || !resultat.success) {
+        alert(resultat.error || "Suppression impossible.");
+        return;
+      }
+
+      alert("Document supprimé.");
+      await chargerDocuments();
+
+    } catch (error) {
+      alert("Erreur de connexion.");
+    }
+  }
+
+  document.getElementById("cancel-button").onclick = function() {
+    formulaire.reset();
+    document.getElementById("document-id").value = "";
+    document.getElementById("save-button").textContent =
+      "Ajouter le document";
+    message.textContent = "";
+  };
+
+  function deconnexion() {
+    window.location.href = "espace-dirigeants.html";
+  }
+
+  verifierAcces();
+</script>
+
+</body>
+</html>

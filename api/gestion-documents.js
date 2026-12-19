@@ -108,7 +108,11 @@ module.exports = async (req, res) => {
     const role = account.role_acces;
 
     // Les adhérents ne peuvent rien modifier
-    if (role !== "dirigeants" && role !== "fondateur") {
+   if (
+  role !== "president" &&
+  role !== "dirigeants" &&
+  role !== "fondateur"
+) { 
       return res.status(403).json({
         error: "Droits insuffisants"
       });

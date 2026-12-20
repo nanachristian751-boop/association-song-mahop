@@ -100,7 +100,7 @@ module.exports = async (req, res) => {
       }
 
       const roleResponse = await fetch(
-        `${SUPABASE_URL}/rest/v1/roles?user_id=eq.${encodeURIComponent(user.id)}&select=role`,
+        `${SUPABASE_URL}/rest/v1/r%C3%B4les?user_id=eq.${encodeURIComponent(user.id)}&select=r%C3%B4le`,
         {
           headers: {
             apikey: SERVICE_KEY,
@@ -115,7 +115,7 @@ module.exports = async (req, res) => {
 
       const roles = await roleResponse.json();
 
-      if (!roles.some(item => item.role === "fondateur")) {
+      if (!roles.some(item => item["rôle"] === "fondateur")) {
         return res.status(403).json({ success: false });
       }
 

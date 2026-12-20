@@ -400,8 +400,16 @@
     message.textContent = "";
   };
 
-  function deconnexion() {
-    window.location.href = "espace-dirigeants.html";
+  async function deconnexion() {
+    try {
+      await fetch("/api/deconnexion", {
+        method: "POST",
+        credentials: "same-origin"
+      });
+    } catch (erreur) {
+      console.error("Erreur de déconnexion", erreur);
+    }
+    window.location.href = "index.html";
   }
 
   verifierAcces();

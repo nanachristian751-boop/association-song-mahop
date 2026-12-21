@@ -38,9 +38,13 @@ module.exports = async (req, res) => {
     );
 
     if (!authResponse.ok) {
+      const authError = await authResponse.json().catch(() => ({}));
+      const diagnostic = authError.error_code || authError.code || authError.error || "erreur_non_precisee";
+      console.error("Erreur connexion fondateur:", authResponse.status, diagnostic);
       return res.status(401).json({
         success: false,
-        error: "Identifiants incorrects"
+        error: "Identifiants incorrects",
+        diagnostic
       });
     }
 

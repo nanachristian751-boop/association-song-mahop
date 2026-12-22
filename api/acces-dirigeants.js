@@ -53,7 +53,7 @@ module.exports = async (req, res) => {
 
     const account = accounts.find(item =>
       item.actif &&
-      ["president", "dirigeants", "fondateur"].includes(item.role_acces) &&
+      ["president", "dirigeants"].includes(item.role_acces) &&
       verifyCode(code, item.code_hash)
     );
 

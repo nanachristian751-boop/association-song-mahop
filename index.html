@@ -212,10 +212,9 @@ footer strong { color: #ffd77e; }
 <section id="connexion-fondateur">
   <h2 class="section-title">ESPACE FONDATEUR GÉNÉRAL</h2>
   <div class="card">
-    <p>Accès personnel réservé au Fondateur général de l ACJSS.</p>
+    <p>Accès personnel réservé au Fondateur général de l'ACJSS.</p>
     <form id="form-fondateur">
-      <input type="email" id="email-fondateur" placeholder="Adresse email" required>
-      <input type="password" id="motdepasse-fondateur" placeholder="Mot de passe" required>
+      <input type="password" id="code-fondateur" placeholder="Votre code personnel" minlength="6" required>
       <button type="submit">Connexion Fondateur</button>
     </form>
     <p id="message-fondateur"></p>
@@ -282,23 +281,25 @@ document.getElementById("form-acces").addEventListener("submit", async function(
 });
 document.getElementById("form-fondateur").addEventListener("submit", async function(e) {
   e.preventDefault();
-  const email = document.getElementById("email-fondateur").value.trim();
-  const password = document.getElementById("motdepasse-fondateur").value;
+  const code = document.getElementById("code-fondateur").value;
   const message = document.getElementById("message-fondateur");
   message.textContent = "Vérification en cours...";
+
   try {
-    const reponse = await fetch("/api/connexion-fondateur", {
+    const reponse = await fetch("/api/acces-fondateur", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       credentials: "same-origin",
-      body: JSON.stringify({ email, password })
+      body: JSON.stringify({ code })
     });
+
     const resultat = await reponse.json();
+
     if (reponse.ok && resultat.success && resultat.role === "fondateur") {
       message.textContent = "Connexion acceptée. Ouverture de votre espace...";
       window.location.href = "gestion-dirigeants.html";
     } else {
-      message.textContent = resultat.error || "Email ou mot de passe incorrect.";
+      message.textContent = resultat.error || "Code incorrect.";
     }
   } catch (erreur) {
     message.textContent = "Erreur de connexion. Réessayez.";

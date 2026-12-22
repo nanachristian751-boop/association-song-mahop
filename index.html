@@ -203,9 +203,12 @@ footer strong { color: #ffd77e; }
   <h2 class="section-title">ESPACE DES DIRIGEANTS</h2>
   <div class="card">
     <p>Accès réservé au Président et aux dirigeants de l'ACJSS.</p>
-    <button onclick="window.location.href='espace-dirigeants.html'">
-      Connexion Président / Dirigeants
-    </button>
+    <form id="form-dirigeants">
+      <input type="password" id="code-dirigeants"
+        placeholder="Votre code d'accès" minlength="6" required>
+      <button type="submit">Connexion Président / Dirigeants</button>
+    </form>
+    <p id="message-dirigeants"></p>
   </div>
 </section>
 
@@ -279,6 +282,35 @@ document.getElementById("form-acces").addEventListener("submit", async function(
     message.textContent = "Erreur de connexion. Réessayez.";
   }
 });
+document.getElementById("form-dirigeants").addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const code = document.getElementById("code-dirigeants").value;
+  const message = document.getElementById("message-dirigeants");
+  message.textContent = "Vérification en cours...";
+
+  try {
+    const reponse = await fetch("/api/acces-dirigeants", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "same-origin",
+      body: JSON.stringify({ code })
+    });
+
+    const resultat = await reponse.json();
+
+    if (reponse.ok && resultat.success &&
+        ["president", "dirigeants"].includes(resultat.role)) {
+      message.textContent = "Accès autorisé. Ouverture de votre espace...";
+      window.location.href = "gestion-dirigeants.html";
+    } else {
+      message.textContent = resultat.error || "Code incorrect ou accès non autorisé.";
+    }
+  } catch (erreur) {
+    message.textContent = "Erreur de connexion. Réessayez.";
+  }
+});
+
 document.getElementById("form-fondateur").addEventListener("submit", async function(e) {
   e.preventDefault();
   const code = document.getElementById("code-fondateur").value;

@@ -112,9 +112,21 @@
       <label for="titre">Titre du document</label>
       <input id="titre" required>
 
-      <label for="categorie">Catégorie</label>
-      <input id="categorie" required
-        placeholder="Catégorie du document">
+
+            <label for="categorie">Rubrique</label>
+      <select id="categorie" required>
+        <option value="">Choisir une rubrique</option>
+        <option value="Documents administratifs">Documents administratifs</option>
+        <option value="Règlement intérieur">Règlement intérieur</option>
+        <option value="Réunions et comptes rendus">Réunions et comptes rendus</option>
+        <option value="Formations et vidéos">Formations et vidéos</option>
+        <option value="Activités de l'association">Activités de l'association</option>
+        <option value="Actualités sportives">Actualités sportives</option>
+        <option value="Histoire de l'ACJSS">Histoire de l'ACJSS</option>
+        <option value="Galerie photos et vidéos">Galerie photos et vidéos</option>
+        <option value="Calendrier des événements">Calendrier des événements</option>
+        <option value="Annonces et communiqués">Annonces et communiqués</option>
+      </select>
 
       <label for="type-document">Type de document</label>
       <select id="type-document" required>
@@ -126,7 +138,6 @@
         <option value="Lien">Lien</option>
         <option value="Autre">Autre</option>
       </select>
-
       <label for="description">Description</label>
       <textarea id="description" rows="4"></textarea>
 

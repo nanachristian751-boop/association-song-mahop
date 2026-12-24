@@ -209,6 +209,7 @@ const titreRubriques = Array.from(main.children)
   .find(element => element.tagName === "H2");
 const piedPage = document.querySelector("footer");
 
+
 const pageRubrique = document.createElement("section");
 pageRubrique.className = "intro";
 pageRubrique.hidden = true;
@@ -217,41 +218,122 @@ pageRubrique.style.minHeight = "65vh";
 const boutonRetour = document.createElement("button");
 boutonRetour.type = "button";
 boutonRetour.textContent = "← Retour aux rubriques";
-boutonRetour.style.cssText =
-  "background:#123d32;color:white;padding:12px 18px;border:0;border-radius:8px;font-size:16px;cursor:pointer;";
-
+boutonRetour.style.cssText = "background:#123d32;color:white;padding:12px 18px;border:0;border-radius:8px;font-size:16px;cursor:pointer;";
 pageRubrique.appendChild(boutonRetour);
-  const messageVide = document.createElement("p");
-messageVide.textContent = "Page vide pour le moment.";
-messageVide.style.cssText = "text-align:center;margin-top:180px;color:#123d32;font-size:18px;font-weight:600;";
 
-pageRubrique.appendChild(messageVide);
+const titrePage = document.createElement("h2");
+titrePage.style.color = "#123d32";
+pageRubrique.appendChild(titrePage);
+
+const listeDocuments = document.createElement("div");
+pageRubrique.appendChild(listeDocuments);
 main.appendChild(pageRubrique);
+
+async function afficherDocuments(categorie) {
+  listeDocuments.replaceChildren();
+  const chargement = document.createElement("p");
+  chargement.textContent = "Chargement des documents...";
+  listeDocuments.appendChild(chargement);
+
+  try {
+    const response = await fetch("/api/documents", {
+      method: "GET",
+      credentials: "same-origin",
+      cache: "no-store"
+    });
+
+    const resultat = await response.json();
+
+    if (!response.ok || resultat.success !== true) {
+      throw new Error(resultat.error || "Erreur de chargement des documents.");
+    }
+
+    const documents = (resultat.documents || []).filter(
+      document => document.categorie === categorie
+    );
+
+    listeDocuments.replaceChildren();
+
+    if (documents.length === 0) {
+      const vide = document.createElement("p");
+      vide.textContent = "Aucun document disponible dans cette rubrique pour le moment.";
+      listeDocuments.appendChild(vide);
+      return;
+    }
+
+    documents.forEach(document => {
+      const carteDocument = document.createElement("article");
+      carteDocument.style.cssText = "background:white;padding:16px;margin:12px 0;border-radius:10px;box-shadow:0 2px 8px #0002;";
+
+      const titre = document.createElement("h3");
+      titre.textContent = document.titre || "Document sans titre";
+      titre.style.color = "#123d32";
+      carteDocument.appendChild(titre);
+
+      if (document.description) {
+        const description = document.createElement("p");
+        description.textContent = document.description;
+        carteDocument.appendChild(description);
+      }
+
+      if (document.type_document) {
+        const type = document.createElement("p");
+        type.textContent = "Type : " + document.type_document;
+        carteDocument.appendChild(type);
+      }
+
+      if (document.url) {
+        const lien = document.createElement("a");
+        lien.href = document.url;
+        lien.textContent = "Consulter / Télécharger";
+        lien.target = "_blank";
+        lien.rel = "noopener noreferrer";
+        lien.style.cssText = "display:inline-block;background:#123d32;color:white;padding:10px 14px;border-radius:7px;text-decoration:none;";
+        carteDocument.appendChild(lien);
+      } else {
+        const indisponible = document.createElement("p");
+        indisponible.textContent = "Document momentanément indisponible.";
+        carteDocument.appendChild(indisponible);
+      }
+
+      listeDocuments.appendChild(carteDocument);
+    });
+  } catch (error) {
+    listeDocuments.replaceChildren();
+    const message = document.createElement("p");
+    message.textContent = error.message || "Erreur de chargement des documents.";
+    listeDocuments.appendChild(message);
+  }
+}
 
 grille.querySelectorAll(".carte").forEach(carte => {
   carte.style.cursor = "pointer";
 
-  carte.addEventListener("click", () => {
+  carte.addEventListener("click", async () => {
+    const titreCarte = carte.querySelector("h3");
+    const categorie = titreCarte.textContent.replace(/^\d+\.\s*/, "").trim();
+
     introduction.hidden = true;
     titreRubriques.hidden = true;
     grille.hidden = true;
     piedPage.hidden = true;
-
     pageRubrique.hidden = false;
+
+    titrePage.textContent = categorie;
     window.scrollTo(0, 0);
+
+    await afficherDocuments(categorie);
   });
 });
 
 boutonRetour.addEventListener("click", () => {
   pageRubrique.hidden = true;
-    introduction.hidden = false;
-    titreRubriques.hidden = false;
-    grille.hidden = false;
-    piedPage.hidden = false;
-
-    window.scrollTo(0, 0);
+  introduction.hidden = false;
+  titreRubriques.hidden = false;
+  grille.hidden = false;
+  piedPage.hidden = false;
+  window.scrollTo(0, 0);
 });
-
 </script>
 
 </body>

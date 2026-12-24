@@ -246,6 +246,65 @@ module.exports = async (req, res) => {
 
     const tableURL = `${SUPABASE_URL}/rest/v1/documents`;
 
+    // PREPARATION SECURISEE DU TELEVERSEMENT
+    if (action === "preparer_upload") {
+      const mime = typeof body.contentType === "string"
+        ? body.contentType.trim().toLowerCase()
+        : "";
+
+      const formats = {
+        "application/pdf": ["pdf", "acjss-documents-prives"],
+        "image/jpeg": ["jpg", "acjss-medias"],
+        "image/png": ["png", "acjss-medias"],
+        "image/webp": ["webp", "acjss-medias"],
+        "image/gif": ["gif", "acjss-medias"],
+        "video/mp4": ["mp4", "acjss-medias"],
+        "video/webm": ["webm", "acjss-medias"],
+        "audio/mpeg": ["mp3", "acjss-medias"],
+        "audio/mp4": ["m4a", "acjss-medias"],
+        "audio/ogg": ["ogg", "acjss-medias"],
+        "audio/wav": ["wav", "acjss-medias"]
+      };
+
+      if (!formats[mime]) {
+        return res.status(400).json({
+          error: "Format de fichier non autorisé"
+        });
+      }
+
+      const [extension, bucket] = formats[mime];
+      const chemin = `documents/${crypto.randomUUID()}.${extension}`;
+      const cheminEncode = chemin.split("/").map(encodeURIComponent).join("/");
+
+      const uploadResponse = await fetch(
+        `${SUPABASE_URL}/storage/v1/object/upload/sign/${bucket}/${cheminEncode}`,
+        {
+          method: "POST",
+          headers: {
+            apikey: SERVICE_KEY,
+            Authorization: `Bearer ${SERVICE_KEY}`,
+            "x-upsert": "false"
+          }
+        }
+      );
+
+      const uploadData = await uploadResponse.json();
+
+      if (!uploadResponse.ok || !uploadData.token) {
+        return res.status(500).json({
+          error: "Impossible de préparer le téléversement"
+        });
+      }
+
+      return res.status(200).json({
+        success: true,
+        bucket,
+        chemin,
+        token: uploadData.token,
+        uploadUrl: `${SUPABASE_URL}/storage/v1/object/upload/sign/${bucket}/${cheminEncode}?token=${encodeURIComponent(uploadData.token)}`
+      });
+    }
+
     // SUPPRESSION RÉSERVÉE AU FONDATEUR
     if (action === "supprimer") {
       if (role !== "fondateur") {
@@ -312,6 +371,10 @@ module.exports = async (req, res) => {
         typeof body.fichier_url === "string"
           ? body.fichier_url.trim()
           : "",
+      bucket_stockage:
+        typeof body.bucket_stockage === "string"
+          ? body.bucket_stockage.trim()
+          : "",
       prive: body.prive === true
     };
 
@@ -342,6 +405,28 @@ module.exports = async (req, res) => {
         return res.status(400).json({
           error: "Identifiant manquant"
         });
+      }
+
+      // CONSERVATION DU FICHIER EXISTANT
+      const ancienneReponse = await fetch(
+        tableURL + "?id=eq." + encodeURIComponent(body.id) + "&select=fichier_url,bucket_stockage",
+        { headers }
+      );
+
+      if (!ancienneReponse.ok) {
+        return res.status(500).json({ error: "Impossible de vérifier le fichier existant" });
+      }
+
+      const anciensDocuments = await ancienneReponse.json();
+      if (!anciensDocuments.length) {
+        return res.status(404).json({ error: "Document introuvable" });
+      }
+
+      if (!document.fichier_url) {
+        document.fichier_url = anciensDocuments[0].fichier_url || "";
+      }
+      if (!document.bucket_stockage) {
+        document.bucket_stockage = anciensDocuments[0].bucket_stockage || "";
       }
 
       const response = await fetch(

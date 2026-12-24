@@ -264,6 +264,10 @@ module.exports = async (req, res) => {
 
     const documentsSecurises = await Promise.all(
       documents.map(async (document) => {
+        if (document.prive === true && !estDirigeant) {
+          return null;
+        }
+
         const chemin = document.fichier_url;
         const bucket = document.bucket_stockage;
 
@@ -352,7 +356,7 @@ module.exports = async (req, res) => {
     return res.status(200).json({
       success: true,
       role,
-      documents: documentsSecurises
+      documents: documentsSecurises.filter(Boolean)
     });
 
   } catch (error) {

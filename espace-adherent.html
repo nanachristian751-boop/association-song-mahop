@@ -261,30 +261,30 @@ async function afficherDocuments(categorie) {
       return;
     }
 
-    documents.forEach(document => {
+    documents.forEach(doc => {
       const carteDocument = document.createElement("article");
       carteDocument.style.cssText = "background:white;padding:16px;margin:12px 0;border-radius:10px;box-shadow:0 2px 8px #0002;";
 
       const titre = document.createElement("h3");
-      titre.textContent = document.titre || "Document sans titre";
+      titre.textContent = doc.titre || "Document sans titre";
       titre.style.color = "#123d32";
       carteDocument.appendChild(titre);
 
-      if (document.description) {
+      if (doc.description) {
         const description = document.createElement("p");
-        description.textContent = document.description;
+        description.textContent = doc.description;
         carteDocument.appendChild(description);
       }
 
-      if (document.type_document) {
+      if (doc.type_document) {
         const type = document.createElement("p");
-        type.textContent = "Type : " + document.type_document;
+        type.textContent = "Type : " + doc.type_document;
         carteDocument.appendChild(type);
       }
 
-      if (document.url) {
+      if (doc.url) {
         const lien = document.createElement("a");
-        lien.href = document.url;
+        lien.href = doc.url;
         lien.textContent = "Consulter / Télécharger";
         lien.target = "_blank";
         lien.rel = "noopener noreferrer";

@@ -308,7 +308,9 @@ module.exports = async (req, res) => {
             if (signedData.signedURL) {
               url = signedData.signedURL.startsWith("http")
                 ? signedData.signedURL
-                : `${SUPABASE_URL}${signedData.signedURL}`;
+                : signedData.signedURL.startsWith("/storage/v1/")
+                  ? `${SUPABASE_URL}${signedData.signedURL}`
+                  : `${SUPABASE_URL}/storage/v1${signedData.signedURL.startsWith("/") ? "" : "/"}${signedData.signedURL}`;
             }
           }
         }

@@ -261,6 +261,80 @@ async function afficherDocuments(categorie) {
       return;
     }
 
+    if (categorie === "Galerie photos et vidéos") {
+      const grilleGalerie = document.createElement("div");
+      grilleGalerie.style.cssText = "display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:14px;";
+
+      const dejaAffiches = new Set();
+
+      documents.forEach(doc => {
+        const type = (doc.type_document || "").toLowerCase();
+        if (!["image", "vidéo", "video"].includes(type)) return;
+        if (!doc.url) return;
+
+        const identifiant = doc.id || doc.url;
+        if (dejaAffiches.has(identifiant)) return;
+        dejaAffiches.add(identifiant);
+
+        const carte = document.createElement("article");
+        carte.style.cssText = "background:white;padding:10px;border-radius:10px;box-shadow:0 2px 8px #0002;";
+
+        let media;
+
+        if (type === "image") {
+          media = document.createElement("img");
+          media.src = doc.url;
+          media.alt = doc.titre || "Photo ACJSS";
+          media.style.cssText = "width:100%;height:150px;object-fit:cover;border-radius:8px;cursor:zoom-in;";
+
+          media.addEventListener("click", () => {
+            const fond = document.createElement("div");
+            fond.style.cssText = "position:fixed;inset:0;background:#000e;z-index:9999;display:flex;align-items:center;justify-content:center;padding:15px;";
+
+            const grandeImage = document.createElement("img");
+            grandeImage.src = doc.url;
+            grandeImage.alt = doc.titre || "Photo ACJSS";
+            grandeImage.style.cssText = "max-width:100%;max-height:85vh;object-fit:contain;";
+
+            fond.appendChild(grandeImage);
+            fond.addEventListener("click", () => fond.remove());
+            document.body.appendChild(fond);
+          });
+        } else {
+          media = document.createElement("video");
+          media.src = doc.url;
+          media.controls = true;
+          media.style.cssText = "width:100%;height:150px;object-fit:contain;border-radius:8px;background:#000;";
+        }
+
+        carte.appendChild(media);
+
+        const titre = document.createElement("h3");
+        titre.textContent = doc.titre || "Sans titre";
+        titre.style.cssText = "color:#123d32;font-size:15px;margin:10px 0;";
+        carte.appendChild(titre);
+
+        const telecharger = document.createElement("a");
+        telecharger.href = doc.url;
+        telecharger.download = doc.titre || "media-acjss";
+        telecharger.textContent = "Télécharger";
+        telecharger.style.cssText = "display:inline-block;background:#123d32;color:white;padding:9px 12px;border-radius:7px;text-decoration:none;";
+        carte.appendChild(telecharger);
+
+        grilleGalerie.appendChild(carte);
+      });
+
+      if (grilleGalerie.children.length === 0) {
+        const vide = document.createElement("p");
+        vide.textContent = "Aucune photo ou vidéo disponible dans cette galerie.";
+        listeDocuments.appendChild(vide);
+      } else {
+        listeDocuments.appendChild(grilleGalerie);
+      }
+
+      return;
+    }
+
     documents.forEach(doc => {
       const carteDocument = document.createElement("article");
       carteDocument.style.cssText = "background:white;padding:16px;margin:12px 0;border-radius:10px;box-shadow:0 2px 8px #0002;";

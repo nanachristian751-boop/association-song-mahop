@@ -246,6 +246,65 @@ module.exports = async (req, res) => {
 
     const tableURL = `${SUPABASE_URL}/rest/v1/documents`;
 
+    // PREPARATION SECURISEE DU TELEVERSEMENT
+    if (action === "preparer_upload") {
+      const mime = typeof body.contentType === "string"
+        ? body.contentType.trim().toLowerCase()
+        : "";
+
+      const formats = {
+        "application/pdf": ["pdf", "acjss-documents-prives"],
+        "image/jpeg": ["jpg", "acjss-medias"],
+        "image/png": ["png", "acjss-medias"],
+        "image/webp": ["webp", "acjss-medias"],
+        "image/gif": ["gif", "acjss-medias"],
+        "video/mp4": ["mp4", "acjss-medias"],
+        "video/webm": ["webm", "acjss-medias"],
+        "audio/mpeg": ["mp3", "acjss-medias"],
+        "audio/mp4": ["m4a", "acjss-medias"],
+        "audio/ogg": ["ogg", "acjss-medias"],
+        "audio/wav": ["wav", "acjss-medias"]
+      };
+
+      if (!formats[mime]) {
+        return res.status(400).json({
+          error: "Format de fichier non autorisé"
+        });
+      }
+
+      const [extension, bucket] = formats[mime];
+      const chemin = `documents/${crypto.randomUUID()}.${extension}`;
+      const cheminEncode = chemin.split("/").map(encodeURIComponent).join("/");
+
+      const uploadResponse = await fetch(
+        `${SUPABASE_URL}/storage/v1/object/upload/sign/${bucket}/${cheminEncode}`,
+        {
+          method: "POST",
+          headers: {
+            apikey: SERVICE_KEY,
+            Authorization: `Bearer ${SERVICE_KEY}`,
+            "x-upsert": "false"
+          }
+        }
+      );
+
+      const uploadData = await uploadResponse.json();
+
+      if (!uploadResponse.ok || !uploadData.token) {
+        return res.status(500).json({
+          error: "Impossible de préparer le téléversement"
+        });
+      }
+
+      return res.status(200).json({
+        success: true,
+        bucket,
+        chemin,
+        token: uploadData.token,
+        uploadUrl: `${SUPABASE_URL}/storage/v1/object/upload/sign/${bucket}/${cheminEncode}?token=${encodeURIComponent(uploadData.token)}`
+      });
+    }
+
     // SUPPRESSION RÉSERVÉE AU FONDATEUR
     if (action === "supprimer") {
       if (role !== "fondateur") {
@@ -312,11 +371,96 @@ module.exports = async (req, res) => {
         typeof body.fichier_url === "string"
           ? body.fichier_url.trim()
           : "",
+      bucket_stockage:
+        typeof body.bucket_stockage === "string"
+          ? body.bucket_stockage.trim()
+          : "",
       prive: body.prive === true
     };
 
+    const categoriesAutorisees = [
+      "Documents administratifs",
+      "Règlement intérieur",
+      "Réunions et comptes rendus",
+      "Formations et vidéos",
+      "Activités de l'association",
+      "Actualités sportives",
+      "Histoire de l'ACJSS",
+      "Galerie photos et vidéos",
+      "Calendrier des événements",
+      "Annonces et communiqués"
+    ];
+
+    const typesAutorises = ["PDF", "Image", "Vidéo", "Audio", "Lien", "Autre"];
+    const bucketsAutorises = ["acjss-documents-prives", "acjss-medias"];
+
+    if (!titre || !categoriesAutorisees.includes(categorie) ||
+        !typesAutorises.includes(type_document)) {
+      return res.status(400).json({
+        error: "Titre, catégorie ou type de document invalide"
+      });
+    }
+
+    if (document.fichier_url) {
+      if (/^https:\/\//i.test(document.fichier_url)) {
+        try {
+          const url = new URL(document.fichier_url);
+          if (url.protocol !== "https:" || document.bucket_stockage || document.prive) {
+            throw new Error("Lien interdit");
+          }
+        } catch {
+          return res.status(400).json({
+            error: "Lien HTTPS invalide ou interdit pour un document privé"
+          });
+        }
+      } else {
+        const cheminValide = /^documents\/[a-f0-9-]+\.(pdf|jpg|png|webp|gif|mp4|webm|mp3|m4a|ogg|wav)$/i.test(document.fichier_url);
+        if (!cheminValide || !bucketsAutorises.includes(document.bucket_stockage)) {
+          return res.status(400).json({
+            error: "Fichier ou espace de stockage non autorisé"
+          });
+        }
+      }
+    } else if (document.bucket_stockage) {
+      return res.status(400).json({
+        error: "Espace de stockage indiqué sans fichier"
+      });
+    }
+
+    function verifierCorrespondanceType(doc) {
+      const regles = {
+        "PDF": { extensions: [".pdf"], bucket: "acjss-documents-prives" },
+        "Image": { extensions: [".jpg", ".png", ".webp", ".gif"], bucket: "acjss-medias" },
+        "Vidéo": { extensions: [".mp4", ".webm"], bucket: "acjss-medias" },
+        "Audio": { extensions: [".mp3", ".m4a", ".ogg", ".wav"], bucket: "acjss-medias" }
+      };
+
+      if (doc.type_document === "Lien") {
+        return /^https:\/\//i.test(doc.fichier_url) && !doc.bucket_stockage && !doc.prive
+          ? null : "Un lien doit être une adresse HTTPS sans bucket";
+      }
+      if (doc.type_document === "Autre") {
+        return !doc.fichier_url && !doc.bucket_stockage
+          ? null : "Le type Autre ne permet pas de fichier téléversé";
+      }
+      if (!doc.fichier_url) return "Un fichier est obligatoire";
+
+      const regle = regles[doc.type_document];
+      const extension = doc.fichier_url.toLowerCase().match(/\.[a-z0-9]+$/)?.[0] || "";
+      if (!regle || !regle.extensions.includes(extension) ||
+          doc.bucket_stockage !== regle.bucket) {
+        return "Le type, l'extension ou le stockage ne correspond pas";
+      }
+      return null;
+    }
+
     // AJOUT
     if (action === "ajouter") {
+      const erreurType = verifierCorrespondanceType(document);
+      if (erreurType) {
+        return res.status(400).json({ error: erreurType });
+      }
+
       const response = await fetch(tableURL, {
         method: "POST",
         headers,
@@ -342,6 +486,36 @@ module.exports = async (req, res) => {
         return res.status(400).json({
           error: "Identifiant manquant"
         });
+      }
+
+      // CONSERVATION DU FICHIER EXISTANT
+      const ancienneReponse = await fetch(
+        tableURL + "?id=eq." + encodeURIComponent(body.id) + "&select=fichier_url,bucket_stockage,prive",
+        { headers }
+      );
+
+      if (!ancienneReponse.ok) {
+        return res.status(500).json({ error: "Impossible de vérifier le fichier existant" });
+      }
+
+      const anciensDocuments = await ancienneReponse.json();
+      if (!anciensDocuments.length) {
+        return res.status(404).json({ error: "Document introuvable" });
+      }
+
+      if (!document.fichier_url) {
+        document.fichier_url = anciensDocuments[0].fichier_url || "";
+      }
+      if (!document.bucket_stockage) {
+        document.bucket_stockage = anciensDocuments[0].bucket_stockage || "";
+      }
+      if (typeof body.prive !== "boolean") {
+        document.prive = anciensDocuments[0].prive === true;
+      }
+
+      const erreurType = verifierCorrespondanceType(document);
+      if (erreurType) {
+        return res.status(400).json({ error: erreurType });
       }
 
       const response = await fetch(

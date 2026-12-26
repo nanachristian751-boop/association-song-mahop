@@ -112,25 +112,38 @@
       <label for="titre">Titre du document</label>
       <input id="titre" required>
 
-      <label for="categorie">Catégorie</label>
-      <input id="categorie" required
-        placeholder="Catégorie du document">
+
+            <label for="categorie">Rubrique</label>
+      <select id="categorie" required>
+        <option value="">Choisir une rubrique</option>
+        <option value="Documents administratifs">Documents administratifs</option>
+        <option value="Règlement intérieur">Règlement intérieur</option>
+        <option value="Réunions et comptes rendus">Réunions et comptes rendus</option>
+        <option value="Formations et vidéos">Formations et vidéos</option>
+        <option value="Activités de l'association">Activités de l'association</option>
+        <option value="Actualités sportives">Actualités sportives</option>
+        <option value="Histoire de l'ACJSS">Histoire de l'ACJSS</option>
+        <option value="Galerie photos et vidéos">Galerie photos et vidéos</option>
+        <option value="Calendrier des événements">Calendrier des événements</option>
+        <option value="Annonces et communiqués">Annonces et communiqués</option>
+      </select>
 
       <label for="type-document">Type de document</label>
       <select id="type-document" required>
         <option value="">Choisir un type</option>
         <option value="PDF">PDF</option>
         <option value="Image">Image</option>
+        <option value="Vidéo">Vidéo</option>
+        <option value="Audio">Audio</option>
         <option value="Lien">Lien</option>
         <option value="Autre">Autre</option>
       </select>
-
       <label for="description">Description</label>
       <textarea id="description" rows="4"></textarea>
 
-      <label for="fichier-url">Adresse du fichier</label>
-      <input id="fichier-url" type="url"
-        placeholder="https://...">
+      <label for="fichier-upload">Choisir un fichier (téléphone)</label>
+      <input id="fichier-upload" type="file"
+        accept=".pdf,image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,audio/mpeg,audio/mp4,audio/ogg,audio/wav">
 
       <label>
         <input type="checkbox" id="prive"
@@ -177,6 +190,7 @@
 
 <script>
   let roleActuel = "";
+  let documentEnModification = null;
 
   const message = document.getElementById("message");
   const liste = document.getElementById("liste-documents");
@@ -293,6 +307,8 @@
   }
 
   function preparerModification(doc) {
+    documentEnModification = doc;
+    document.getElementById("fichier-upload").value = "";
     document.getElementById("document-id").value = doc.id;
     document.getElementById("titre").value = doc.titre || "";
     document.getElementById("categorie").value = doc.categorie || "";
@@ -300,8 +316,7 @@
       doc.type_document || "";
     document.getElementById("description").value =
       doc.description || "";
-    document.getElementById("fichier-url").value =
-      doc.fichier_url || "";
+
     document.getElementById("prive").checked = doc.prive === true;
 
     document.getElementById("save-button").textContent =
@@ -314,52 +329,100 @@
     event.preventDefault();
 
     const id = document.getElementById("document-id").value;
+    const fichier = document.getElementById("fichier-upload").files[0];
 
-    const documentData = {
-      action: id ? "modifier" : "ajouter",
-      id: id || undefined,
-      titre: document.getElementById("titre").value.trim(),
-      categorie: document.getElementById("categorie").value.trim(),
-      type_document: document.getElementById("type-document").value,
-      description: document.getElementById("description").value.trim(),
-      fichier_url: document.getElementById("fichier-url").value.trim(),
-      prive: document.getElementById("prive").checked
-    };
+    if (!fichier && !id) {
+      message.textContent = "Choisissez un fichier avant l'enregistrement.";
+      return;
+    }
 
-    message.textContent = "Enregistrement en cours...";
+    message.textContent = "Préparation de l'enregistrement...";
 
     try {
+      let fichierUrl = documentEnModification
+        ? documentEnModification.fichier_url || ""
+        : "";
+      let bucketStockage = documentEnModification
+        ? documentEnModification.bucket_stockage || ""
+        : "";
+
+      if (fichier) {
+        const preparationResponse = await fetch("/api/gestion-documents", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "preparer_upload",
+            contentType: fichier.type
+          })
+        });
+
+        const preparation = await preparationResponse.json();
+
+        if (!preparationResponse.ok || !preparation.success) {
+          message.textContent = preparation.error || "Préparation du fichier impossible.";
+          return;
+        }
+
+        message.textContent = "Envoi du fichier en cours...";
+
+        const uploadResponse = await fetch(preparation.uploadUrl, {
+          method: "PUT",
+          headers: { "Content-Type": fichier.type },
+          body: fichier
+        });
+
+        if (!uploadResponse.ok) {
+          message.textContent = "Échec de l'envoi du fichier vers le stockage.";
+          return;
+        }
+
+        fichierUrl = preparation.chemin;
+        bucketStockage = preparation.bucket;
+      }
+
+      const documentData = {
+        action: id ? "modifier" : "ajouter",
+        id: id || undefined,
+        titre: document.getElementById("titre").value.trim(),
+        categorie: document.getElementById("categorie").value.trim(),
+        type_document: document.getElementById("type-document").value,
+        description: document.getElementById("description").value.trim(),
+        fichier_url: fichierUrl,
+        bucket_stockage: bucketStockage,
+        prive: document.getElementById("prive").checked
+      };
+
+      message.textContent = "Enregistrement des informations...";
+
       const response = await fetch("/api/gestion-documents", {
         method: "POST",
         credentials: "same-origin",
-        headers: {
-          "Content-Type": "application/json"
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(documentData)
       });
 
       const resultat = await response.json();
 
       if (!response.ok || !resultat.success) {
-        message.textContent =
-          resultat.error || "Opération impossible.";
+        message.textContent = resultat.error || "Opération impossible.";
         return;
       }
 
       message.textContent = resultat.message || "Enregistrement réussi.";
       formulaire.reset();
       document.getElementById("document-id").value = "";
-      document.getElementById("save-button").textContent =
-        "Ajouter le document";
+      document.getElementById("save-button").textContent = "Ajouter le document";
+      documentEnModification = null;
 
       await chargerDocuments();
 
     } catch (error) {
-      message.textContent = "Erreur de connexion.";
+      message.textContent = "Erreur de connexion ou de téléversement.";
     }
   });
 
-  async function supprimerDocument(id) {
+async function supprimerDocument(id) {
     if (!confirm("Confirmer la suppression de ce document ?")) {
       return;
     }
@@ -397,6 +460,7 @@
     document.getElementById("document-id").value = "";
     document.getElementById("save-button").textContent =
       "Ajouter le document";
+    documentEnModification = null;
     message.textContent = "";
   };
 

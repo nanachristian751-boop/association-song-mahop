@@ -209,6 +209,7 @@ const titreRubriques = Array.from(main.children)
   .find(element => element.tagName === "H2");
 const piedPage = document.querySelector("footer");
 
+
 const pageRubrique = document.createElement("section");
 pageRubrique.className = "intro";
 pageRubrique.hidden = true;
@@ -217,41 +218,196 @@ pageRubrique.style.minHeight = "65vh";
 const boutonRetour = document.createElement("button");
 boutonRetour.type = "button";
 boutonRetour.textContent = "← Retour aux rubriques";
-boutonRetour.style.cssText =
-  "background:#123d32;color:white;padding:12px 18px;border:0;border-radius:8px;font-size:16px;cursor:pointer;";
-
+boutonRetour.style.cssText = "background:#123d32;color:white;padding:12px 18px;border:0;border-radius:8px;font-size:16px;cursor:pointer;";
 pageRubrique.appendChild(boutonRetour);
-  const messageVide = document.createElement("p");
-messageVide.textContent = "Page vide pour le moment.";
-messageVide.style.cssText = "text-align:center;margin-top:180px;color:#123d32;font-size:18px;font-weight:600;";
 
-pageRubrique.appendChild(messageVide);
+const titrePage = document.createElement("h2");
+titrePage.style.color = "#123d32";
+pageRubrique.appendChild(titrePage);
+
+const listeDocuments = document.createElement("div");
+pageRubrique.appendChild(listeDocuments);
 main.appendChild(pageRubrique);
+
+async function afficherDocuments(categorie) {
+  listeDocuments.replaceChildren();
+  const chargement = document.createElement("p");
+  chargement.textContent = "Chargement des documents...";
+  listeDocuments.appendChild(chargement);
+
+  try {
+    const response = await fetch("/api/documents", {
+      method: "GET",
+      credentials: "same-origin",
+      cache: "no-store"
+    });
+
+    const resultat = await response.json();
+
+    if (!response.ok || resultat.success !== true) {
+      throw new Error(resultat.error || "Erreur de chargement des documents.");
+    }
+
+    const documents = (resultat.documents || []).filter(
+      document => document.categorie === categorie
+    );
+
+    listeDocuments.replaceChildren();
+
+    if (documents.length === 0) {
+      const vide = document.createElement("p");
+      vide.textContent = "Aucun document disponible dans cette rubrique pour le moment.";
+      listeDocuments.appendChild(vide);
+      return;
+    }
+
+    if (categorie === "Galerie photos et vidéos") {
+      const grilleGalerie = document.createElement("div");
+      grilleGalerie.style.cssText = "display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:14px;";
+
+      const dejaAffiches = new Set();
+
+      documents.forEach(doc => {
+        const type = (doc.type_document || "").toLowerCase();
+        if (!["image", "vidéo", "video"].includes(type)) return;
+        if (!doc.url) return;
+
+        const identifiant = doc.id || doc.url;
+        if (dejaAffiches.has(identifiant)) return;
+        dejaAffiches.add(identifiant);
+
+        const carte = document.createElement("article");
+        carte.style.cssText = "background:white;padding:10px;border-radius:10px;box-shadow:0 2px 8px #0002;";
+
+        let media;
+
+        if (type === "image") {
+          media = document.createElement("img");
+          media.src = doc.url;
+          media.alt = doc.titre || "Photo ACJSS";
+          media.style.cssText = "width:100%;height:150px;object-fit:cover;border-radius:8px;cursor:zoom-in;";
+
+          media.addEventListener("click", () => {
+            const fond = document.createElement("div");
+            fond.style.cssText = "position:fixed;inset:0;background:#000e;z-index:9999;display:flex;align-items:center;justify-content:center;padding:15px;";
+
+            const grandeImage = document.createElement("img");
+            grandeImage.src = doc.url;
+            grandeImage.alt = doc.titre || "Photo ACJSS";
+            grandeImage.style.cssText = "max-width:100%;max-height:85vh;object-fit:contain;";
+
+            fond.appendChild(grandeImage);
+            fond.addEventListener("click", () => fond.remove());
+            document.body.appendChild(fond);
+          });
+        } else {
+          media = document.createElement("video");
+          media.src = doc.url;
+          media.controls = true;
+          media.style.cssText = "width:100%;height:150px;object-fit:contain;border-radius:8px;background:#000;";
+        }
+
+        carte.appendChild(media);
+
+        const titre = document.createElement("h3");
+        titre.textContent = doc.titre || "Sans titre";
+        titre.style.cssText = "color:#123d32;font-size:15px;margin:10px 0;";
+        carte.appendChild(titre);
+
+        const telecharger = document.createElement("a");
+        telecharger.href = doc.url;
+        telecharger.download = doc.titre || "media-acjss";
+        telecharger.textContent = "Télécharger";
+        telecharger.style.cssText = "display:inline-block;background:#123d32;color:white;padding:9px 12px;border-radius:7px;text-decoration:none;";
+        carte.appendChild(telecharger);
+
+        grilleGalerie.appendChild(carte);
+      });
+
+      if (grilleGalerie.children.length === 0) {
+        const vide = document.createElement("p");
+        vide.textContent = "Aucune photo ou vidéo disponible dans cette galerie.";
+        listeDocuments.appendChild(vide);
+      } else {
+        listeDocuments.appendChild(grilleGalerie);
+      }
+
+      return;
+    }
+
+    documents.forEach(doc => {
+      const carteDocument = document.createElement("article");
+      carteDocument.style.cssText = "background:white;padding:16px;margin:12px 0;border-radius:10px;box-shadow:0 2px 8px #0002;";
+
+      const titre = document.createElement("h3");
+      titre.textContent = doc.titre || "Document sans titre";
+      titre.style.color = "#123d32";
+      carteDocument.appendChild(titre);
+
+      if (doc.description) {
+        const description = document.createElement("p");
+        description.textContent = doc.description;
+        carteDocument.appendChild(description);
+      }
+
+      if (doc.type_document) {
+        const type = document.createElement("p");
+        type.textContent = "Type : " + doc.type_document;
+        carteDocument.appendChild(type);
+      }
+
+      if (doc.url) {
+        const lien = document.createElement("a");
+        lien.href = doc.url;
+        lien.textContent = "Consulter / Télécharger";
+        lien.target = "_blank";
+        lien.rel = "noopener noreferrer";
+        lien.style.cssText = "display:inline-block;background:#123d32;color:white;padding:10px 14px;border-radius:7px;text-decoration:none;";
+        carteDocument.appendChild(lien);
+      } else {
+        const indisponible = document.createElement("p");
+        indisponible.textContent = "Document momentanément indisponible.";
+        carteDocument.appendChild(indisponible);
+      }
+
+      listeDocuments.appendChild(carteDocument);
+    });
+  } catch (error) {
+    listeDocuments.replaceChildren();
+    const message = document.createElement("p");
+    message.textContent = error.message || "Erreur de chargement des documents.";
+    listeDocuments.appendChild(message);
+  }
+}
 
 grille.querySelectorAll(".carte").forEach(carte => {
   carte.style.cursor = "pointer";
 
-  carte.addEventListener("click", () => {
+  carte.addEventListener("click", async () => {
+    const titreCarte = carte.querySelector("h3");
+    const categorie = titreCarte.textContent.replace(/^\d+\.\s*/, "").trim();
+
     introduction.hidden = true;
     titreRubriques.hidden = true;
     grille.hidden = true;
     piedPage.hidden = true;
-
     pageRubrique.hidden = false;
+
+    titrePage.textContent = categorie;
     window.scrollTo(0, 0);
+
+    await afficherDocuments(categorie);
   });
 });
 
 boutonRetour.addEventListener("click", () => {
   pageRubrique.hidden = true;
-    introduction.hidden = false;
-    titreRubriques.hidden = false;
-    grille.hidden = false;
-    piedPage.hidden = false;
-
-    window.scrollTo(0, 0);
+  introduction.hidden = false;
+  titreRubriques.hidden = false;
+  grille.hidden = false;
+  piedPage.hidden = false;
+  window.scrollTo(0, 0);
 });
-
 </script>
 
 </body>

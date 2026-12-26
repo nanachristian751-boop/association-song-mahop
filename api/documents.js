@@ -264,6 +264,10 @@ module.exports = async (req, res) => {
 
     const documentsSecurises = await Promise.all(
       documents.map(async (document) => {
+        if (document.prive === true && !estDirigeant) {
+          return null;
+        }
+
         const chemin = document.fichier_url;
         const bucket = document.bucket_stockage;
 
@@ -304,7 +308,9 @@ module.exports = async (req, res) => {
             if (signedData.signedURL) {
               url = signedData.signedURL.startsWith("http")
                 ? signedData.signedURL
-                : `${SUPABASE_URL}${signedData.signedURL}`;
+                : signedData.signedURL.startsWith("/storage/v1/")
+                  ? `${SUPABASE_URL}${signedData.signedURL}`
+                  : `${SUPABASE_URL}/storage/v1${signedData.signedURL.startsWith("/") ? "" : "/"}${signedData.signedURL}`;
             }
           }
         }
@@ -352,7 +358,7 @@ module.exports = async (req, res) => {
     return res.status(200).json({
       success: true,
       role,
-      documents: documentsSecurises
+      documents: documentsSecurises.filter(Boolean)
     });
 
   } catch (error) {

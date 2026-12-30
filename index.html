@@ -174,9 +174,8 @@ footer strong { color: #ffd77e; }
     Retrouvez ici les informations, communiqués, réunions et événements
     de notre association.
   </p>
-  <div class="card">
-    <h3>Nos prochaines actualités</h3>
-    <p>Les prochaines publications seront ajoutées ici.</p>
+  <div id="liste-actualites-publiques">
+    <p style="text-align:center">Chargement des actualités...</p>
   </div>
 </section>
 
@@ -348,6 +347,85 @@ document.getElementById("form-fondateur").addEventListener("submit", async funct
   <p>Travail – Progrès – Solidarité</p>
   <p>© 2026 - Tous droits réservés.</p>
 </footer>
+
+
+<script>
+async function chargerActualitesPubliques() {
+  const liste = document.getElementById("liste-actualites-publiques");
+  if (!liste) return;
+
+  try {
+    const response = await fetch("/api/actualites");
+    const resultat = await response.json();
+
+    if (!response.ok || !resultat.success) {
+      liste.textContent = "Les actualités sont momentanément indisponibles.";
+      return;
+    }
+
+    liste.replaceChildren();
+
+    const actualites = resultat.actualites || [];
+
+    if (!actualites.length) {
+      liste.textContent = "Aucune actualité publiée pour le moment.";
+      return;
+    }
+
+    actualites.forEach(actualite => {
+      const carte = document.createElement("article");
+      carte.className = "card";
+
+      const type = document.createElement("p");
+      type.textContent = actualite.type === "annonce" ? "ANNONCE" : "ACTUALITÉ";
+
+      const titre = document.createElement("h3");
+      titre.textContent = actualite.titre || "Sans titre";
+
+      const contenu = document.createElement("p");
+      contenu.textContent = actualite.contenu || "";
+
+      carte.append(type, titre, contenu);
+
+      if (actualite["créé_à"]) {
+        const date = document.createElement("small");
+        date.textContent = new Date(actualite["créé_à"]).toLocaleString("fr-FR");
+        carte.appendChild(date);
+      }
+
+      if (actualite.image_url) {
+        const image = document.createElement("img");
+        image.src = actualite.image_url;
+        image.alt = actualite.titre || "Photo ACJSS";
+        image.loading = "lazy";
+        image.style.width = "100%";
+        image.style.maxHeight = "350px";
+        image.style.objectFit = "contain";
+        image.style.display = "block";
+        image.style.marginTop = "12px";
+        carte.appendChild(image);
+      }
+
+      if (actualite.video_url) {
+        const video = document.createElement("video");
+        video.src = actualite.video_url;
+        video.controls = true;
+        video.preload = "metadata";
+        video.style.width = "100%";
+        video.style.maxHeight = "350px";
+        carte.appendChild(video);
+      }
+
+      liste.appendChild(carte);
+    });
+
+  } catch (erreur) {
+    liste.textContent = "Erreur de chargement des actualités.";
+  }
+}
+
+document.addEventListener("DOMContentLoaded", chargerActualitesPubliques);
+</script>
 
 </body>
 </html>

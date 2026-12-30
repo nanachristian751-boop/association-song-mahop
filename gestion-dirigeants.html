@@ -179,7 +179,59 @@
     </div>
   </section>
 
-  <section>
+
+  <section id="actualites-section">
+    <h3>Actualités et annonces ACJSS</h3>
+
+    <form id="actualite-form">
+      <input type="hidden" id="actualite-id">
+
+      <label for="actualite-type">Type de publication</label>
+      <select id="actualite-type" required>
+        <option value="actualite">Actualité</option>
+        <option value="annonce">Annonce</option>
+      </select>
+
+      <label for="actualite-titre">Titre</label>
+      <input type="text" id="actualite-titre" maxlength="200"
+        placeholder="Titre de la publication" required>
+
+      <label for="actualite-contenu">Contenu</label>
+      <textarea id="actualite-contenu" rows="6" maxlength="20000"
+        placeholder="Rédigez votre publication..." required></textarea>
+
+      <label for="actualite-media">Photo ou vidéo (facultative)</label>
+      <input type="file" id="actualite-media"
+        accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm">
+
+      <label>
+        <input type="checkbox" id="actualite-sans-media"
+          style="width:auto">
+        Retirer le média actuel lors de la modification
+      </label>
+
+      <p id="actualite-message"></p>
+
+      <button type="submit" id="actualite-save">
+        Publier
+      </button>
+
+      <button type="button" class="secondary" id="actualite-cancel">
+        Annuler
+      </button>
+    </form>
+
+    <h3>Publications enregistrées</h3>
+    <button type="button" id="actualites-refresh">
+      Actualiser les publications
+    </button>
+
+    <div id="liste-actualites">
+      Chargement des publications...
+    </div>
+  </section>
+
+<section>
     <button type="button" class="secondary"
       onclick="deconnexion()">
       Se déconnecter
@@ -195,6 +247,264 @@
   const message = document.getElementById("message");
   const liste = document.getElementById("liste-documents");
   const formulaire = document.getElementById("document-form");
+
+
+  // Gestion indépendante des actualités et annonces
+  const actualiteForm = document.getElementById("actualite-form");
+  const actualiteMessage = document.getElementById("actualite-message");
+  const listeActualites = document.getElementById("liste-actualites");
+
+  async function chargerActualites() {
+    listeActualites.textContent = "Chargement des publications...";
+
+    try {
+      const response = await fetch("/api/actualites", {
+        method: "GET",
+        credentials: "same-origin"
+      });
+
+      const resultat = await response.json();
+
+      if (!response.ok || !resultat.success) {
+        listeActualites.textContent =
+          resultat.error || "Chargement des publications impossible.";
+        return;
+      }
+
+      afficherActualites(resultat.actualites || []);
+    } catch (error) {
+      listeActualites.textContent = "Erreur de connexion.";
+    }
+  }
+
+  function afficherActualites(actualites) {
+    listeActualites.innerHTML = "";
+
+    if (!actualites.length) {
+      listeActualites.textContent = "Aucune publication pour le moment.";
+      return;
+    }
+
+    actualites.forEach(actualite => {
+      const bloc = document.createElement("div");
+      bloc.className = "document";
+
+      const titre = document.createElement("h4");
+      titre.textContent = actualite.titre || "Sans titre";
+
+      const type = document.createElement("p");
+      type.textContent =
+        actualite.type === "annonce" ? "Annonce" : "Actualité";
+
+      const contenu = document.createElement("p");
+      contenu.textContent = actualite.contenu || "";
+
+      bloc.append(titre, type, contenu);
+
+      if (actualite["créé_à"]) {
+        const date = document.createElement("p");
+        date.textContent = new Date(actualite["créé_à"]).toLocaleString("fr-FR");
+        bloc.appendChild(date);
+      }
+
+      if (actualite.image_url) {
+        const image = document.createElement("img");
+        image.src = actualite.image_url;
+        image.alt = actualite.titre || "Photo de publication ACJSS";
+        image.style.width = "100%";
+        image.style.maxHeight = "320px";
+        image.style.objectFit = "contain";
+        image.style.display = "block";
+        bloc.appendChild(image);
+      }
+
+      if (actualite.video_url) {
+        const video = document.createElement("video");
+        video.src = actualite.video_url;
+        video.controls = true;
+        video.style.width = "100%";
+        video.style.maxHeight = "320px";
+        bloc.appendChild(video);
+      }
+
+      const actions = document.createElement("div");
+      actions.className = "actions";
+
+      const modifier = document.createElement("button");
+      modifier.textContent = "Modifier";
+      modifier.onclick = () => preparerModificationActualite(actualite);
+      actions.appendChild(modifier);
+
+      if (roleActuel === "fondateur") {
+        const supprimer = document.createElement("button");
+        supprimer.textContent = "Supprimer";
+        supprimer.className = "danger";
+        supprimer.onclick = () => supprimerActualite(actualite.id);
+        actions.appendChild(supprimer);
+      }
+
+      bloc.appendChild(actions);
+      listeActualites.appendChild(bloc);
+    });
+  }
+
+  function preparerModificationActualite(actualite) {
+    document.getElementById("actualite-id").value = actualite.id;
+    document.getElementById("actualite-type").value = actualite.type || "actualite";
+    document.getElementById("actualite-titre").value = actualite.titre || "";
+    document.getElementById("actualite-contenu").value = actualite.contenu || "";
+    document.getElementById("actualite-media").value = "";
+    document.getElementById("actualite-sans-media").checked = false;
+
+    actualiteMessage.textContent =
+      "Le média existant sera conservé si vous n'en choisissez pas un nouveau.";
+
+    document.getElementById("actualite-save").textContent =
+      "Enregistrer les modifications";
+
+    document.getElementById("actualites-section").scrollIntoView({
+      behavior: "smooth"
+    });
+  }
+
+  actualiteForm.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const id = document.getElementById("actualite-id").value;
+    const fichierMedia = document.getElementById("actualite-media").files[0];
+    const retirerMedia =
+      document.getElementById("actualite-sans-media").checked;
+
+    actualiteMessage.textContent = "Préparation de la publication...";
+
+    try {
+      const donnees = {
+        action: id ? "modifier" : "ajouter",
+        id: id || undefined,
+        type: document.getElementById("actualite-type").value,
+        titre: document.getElementById("actualite-titre").value.trim(),
+        contenu: document.getElementById("actualite-contenu").value.trim()
+      };
+
+      if (fichierMedia) {
+        const preparationResponse = await fetch("/api/gestion-actualites", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "preparer_upload",
+            contentType: fichierMedia.type
+          })
+        });
+
+        const preparation = await preparationResponse.json();
+
+        if (!preparationResponse.ok || !preparation.success) {
+          actualiteMessage.textContent =
+            preparation.error || "Préparation du média impossible.";
+          return;
+        }
+
+        actualiteMessage.textContent = "Envoi du média en cours...";
+
+        const uploadResponse = await fetch(preparation.uploadUrl, {
+          method: "PUT",
+          headers: { "Content-Type": fichierMedia.type },
+          body: fichierMedia
+        });
+
+        if (!uploadResponse.ok) {
+          actualiteMessage.textContent = "Échec de l'envoi du média.";
+          return;
+        }
+
+        if (fichierMedia.type.startsWith("image/")) {
+          donnees.image_url = preparation.chemin;
+          donnees.video_url = null;
+        } else {
+          donnees.video_url = preparation.chemin;
+          donnees.image_url = null;
+        }
+      } else if (retirerMedia) {
+        donnees.image_url = null;
+        donnees.video_url = null;
+      }
+
+      actualiteMessage.textContent = "Enregistrement en cours...";
+
+      const response = await fetch("/api/gestion-actualites", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(donnees)
+      });
+
+      const resultat = await response.json();
+
+      if (!response.ok || !resultat.success) {
+        actualiteMessage.textContent =
+          resultat.error || "Enregistrement impossible.";
+        return;
+      }
+
+      actualiteMessage.textContent =
+        id ? "Publication modifiée avec succès." : "Publication ajoutée avec succès.";
+
+      actualiteForm.reset();
+      document.getElementById("actualite-id").value = "";
+      document.getElementById("actualite-save").textContent = "Publier";
+
+      await chargerActualites();
+
+    } catch (error) {
+      actualiteMessage.textContent = "Erreur de connexion ou d'envoi du média.";
+    }
+  });
+
+  async function supprimerActualite(id) {
+    if (roleActuel !== "fondateur") {
+      alert("Seul le fondateur peut supprimer une publication.");
+      return;
+    }
+
+    if (!confirm("Confirmer la suppression de cette publication ?")) {
+      return;
+    }
+
+    try {
+      const response = await fetch("/api/gestion-actualites", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "supprimer",
+          id
+        })
+      });
+
+      const resultat = await response.json();
+
+      if (!response.ok || !resultat.success) {
+        alert(resultat.error || "Suppression impossible.");
+        return;
+      }
+
+      alert("Publication supprimée.");
+      await chargerActualites();
+
+    } catch (error) {
+      alert("Erreur de connexion.");
+    }
+  }
+
+  document.getElementById("actualite-cancel").onclick = function() {
+    actualiteForm.reset();
+    document.getElementById("actualite-id").value = "";
+    document.getElementById("actualite-save").textContent = "Publier";
+    actualiteMessage.textContent = "";
+  };
+
+  document.getElementById("actualites-refresh").onclick = chargerActualites;
 
   async function verifierAcces() {
     try {
@@ -215,6 +525,7 @@
         "Connecté : " + roleActuel;
 
       await chargerDocuments();
+      await chargerActualites();
 
     } catch (error) {
       window.location.href = "espace-dirigeants.html";

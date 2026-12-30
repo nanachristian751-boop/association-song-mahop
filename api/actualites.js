@@ -31,6 +31,8 @@ module.exports = async (req, res) => {
     const response = await fetch(url, { headers });
 
     if (!response.ok) {
+      const details = await response.text();
+      console.error("Erreur lecture table actualites :", response.status, details);
       return res.status(500).json({
         success: false,
         error: "Chargement des actualités impossible"

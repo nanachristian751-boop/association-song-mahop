@@ -25,8 +25,8 @@ module.exports = async (req, res) => {
   try {
     const url =
       `${SUPABASE_URL}/rest/v1/actualites` +
-      "?select=id,cr%C3%A9%C3%A9_%C3%A0,titre,contenu,image_url,video_url,type" +
-      "&order=cr%C3%A9%C3%A9_%C3%A0.desc";
+      "?select=id,created_at,titre,contenu,image_url,video_url,type" +
+      "&order=created_at.desc";
 
     const response = await fetch(url, { headers });
 

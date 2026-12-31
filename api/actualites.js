@@ -82,7 +82,11 @@ module.exports = async (req, res) => {
         return signature.signedURL;
       }
 
-      return `${SUPABASE_URL}${signature.signedURL.startsWith("/") ? "" : "/"}${signature.signedURL}`;
+      const cheminURL = signature.signedURL.startsWith("/storage/v1/")
+        ? signature.signedURL
+        : "/storage/v1" + (signature.signedURL.startsWith("/") ? signature.signedURL : "/" + signature.signedURL);
+
+      return `${SUPABASE_URL}${cheminURL}`;
     }
 
     // Transformer les chemins en liens temporaires
